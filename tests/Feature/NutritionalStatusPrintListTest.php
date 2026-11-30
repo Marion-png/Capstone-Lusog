@@ -347,7 +347,10 @@ class NutritionalStatusPrintListTest extends TestCase
         $this->assertSame('—', $learner[$endlineAt]);
     }
 
-    /** The clinic prints the same list under its own path, signed as itself. */
+    /**
+     * The School Nurse prints the same list under their own path, signed as
+     * themselves. The Clinic Teacher reads the list on screen only.
+     */
     #[Test]
     public function the_clinic_prints_the_list_under_its_own_path(): void
     {
@@ -355,15 +358,21 @@ class NutritionalStatusPrintListTest extends TestCase
 
         $this->makeLearner(['student_name' => 'Ana Abad']);
 
-        foreach ([
-            ['school_nurse', '/dashboard/school-nurse/nutritional-status/print', 'School Nurse'],
-            ['clinic_teacher', '/dashboard/clinic-teacher/nutritional-status/print', 'Clinic Teacher'],
-        ] as [$role, $url, $label]) {
-            $rows = $this->workbook($this->withSession($this->sessionFor($role, 'Clinic Reader'))->get($url)->assertOk())['rows'];
+        $rows = $this->workbook($this->withSession($this->sessionFor('school_nurse', 'Clinic Reader'))
+            ->get('/dashboard/school-nurse/nutritional-status/print')->assertOk())['rows'];
 
-            $this->assertSame(['Ana Abad'], $this->names($rows));
-            $this->assertSame([$label, '', '', 'Principal II'], $rows[count($rows) - 1]);
-        }
+        $this->assertSame(['Ana Abad'], $this->names($rows));
+        $this->assertSame(['School Nurse', '', '', 'Principal II'], $rows[count($rows) - 1]);
+
+        // No file under the Clinic Teacher's path, and the nurse's refuses them.
+        $teacher = $this->sessionFor('clinic_teacher', 'Clinic Reader');
+        $this->withSession($teacher)->get('/dashboard/clinic-teacher/nutritional-status/print')->assertNotFound();
+        $this->withSession($teacher)->get('/dashboard/school-nurse/nutritional-status/print')->assertForbidden();
+        $this->withSession($teacher)->get('/dashboard/school-nurse/nutritional-status/export')->assertForbidden();
+        $this->withSession($teacher)->get('/dashboard/clinic-teacher/nutritional-status')
+            ->assertOk()
+            ->assertDontSee('id="shPrint"', false)
+            ->assertDontSee('Export list');
     }
 
     #[Test]

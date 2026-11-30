@@ -30,6 +30,13 @@
 /* ── The clinic's filled Class Masterlist ── */
 .class-masterlist-wrap { margin-bottom: 16px; }
 .class-masterlist-wrap .flash { margin-bottom: 14px; }
+/* Class, School Year and (for the School Nurse) Download All Classes, on one row. */
+.class-masterlist-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) auto; gap: 16px 20px; align-items: end; }
+.class-masterlist-all .btn { white-space: nowrap; }
+@media (max-width: 720px) {
+	.class-masterlist-grid { grid-template-columns: 1fr; }
+	.class-masterlist-all .btn { width: 100%; justify-content: center; }
+}
 #classMasterlistPanel.is-loading { opacity: .55; pointer-events: none; transition: opacity .15s ease; }
 
 /* The sheet itself, drawn from the same model the .xlsx is written from, so

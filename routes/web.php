@@ -683,6 +683,11 @@ Route::get('/dashboard/class-adviser/feeding-status', [StudentHealthRecordContro
 Route::get('/dashboard/class-adviser/close-year', [SchoolYearTransitionController::class, 'closeYearForm'])
     ->name('dashboard.class-adviser.close-year');
 
+// The adviser's own section's CLASS MASTERLIST, filled from the roster. Any
+// other class is refused (ClinicClassMasterlistController::downloadOwnClass).
+Route::get('/dashboard/class-adviser/class-masterlist/download', [ClinicClassMasterlistController::class, 'download'])
+    ->name('dashboard.class-adviser.class-masterlist');
+
 Route::post('/dashboard/class-adviser/close-year', [SchoolYearTransitionController::class, 'closeYear'])
     ->name('class-adviser.close-year.store');
 
@@ -1189,7 +1194,8 @@ Route::post('/dashboard/school-nurse/forms/download', [FeedingCoordinatorControl
     ->name('dashboard.school-nurse.forms.download');
 
 // One class's CLASS MASTERLIST, filled from the roster (ClassMasterlistRoster):
-// the workbook, and the sheet the Forms & Templates page shows.
+// the workbook (`?all=1` every class, one sheet each; `?school_year=`), and the
+// sheet the Forms & Templates page shows.
 Route::get('/dashboard/school-nurse/class-masterlist/download', [ClinicClassMasterlistController::class, 'download'])
     ->name('dashboard.school-nurse.class-masterlist');
 
@@ -1236,14 +1242,10 @@ Route::get('/dashboard/clinic-teacher', function (Request $request) {
     return view('dashboard.school-nurse', ClinicDashboard::read($institutionId ? (int) $institutionId : null, (string) $request->session()->get('active_role', '')));
 })->name('dashboard.clinic-teacher');
 
+// Read on screen only: the list's Export and Print files are the School
+// Head's and the School Nurse's (SchoolHeadMasterlistController::DOWNLOAD_ROLES).
 Route::get('/dashboard/clinic-teacher/nutritional-status', [SchoolHeadMasterlistController::class, 'index'])
     ->name('dashboard.clinic-teacher.nutritional-status');
-
-Route::get('/dashboard/clinic-teacher/nutritional-status/export', [SchoolHeadMasterlistController::class, 'export'])
-    ->name('dashboard.clinic-teacher.nutritional-status.export');
-
-Route::get('/dashboard/clinic-teacher/nutritional-status/print', [SchoolHeadMasterlistController::class, 'printList'])
-    ->name('dashboard.clinic-teacher.nutritional-status.print');
 
 Route::get('/dashboard/clinic-teacher/feeding-program', [FeedingProgramController::class, 'index'])
     ->name('dashboard.clinic-teacher.feeding-program');
@@ -1261,9 +1263,8 @@ Route::get('/dashboard/clinic-teacher/forms/roster', [FeedingCoordinatorControll
 Route::post('/dashboard/clinic-teacher/forms/download', [FeedingCoordinatorController::class, 'downloadForm'])
     ->name('dashboard.clinic-teacher.forms.download');
 
-Route::get('/dashboard/clinic-teacher/class-masterlist/download', [ClinicClassMasterlistController::class, 'download'])
-    ->name('dashboard.clinic-teacher.class-masterlist');
-
+// The Clinic Teacher reads a class's masterlist on screen but downloads
+// nothing: there is no download route under this path.
 Route::get('/dashboard/clinic-teacher/class-masterlist/sheet', [ClinicClassMasterlistController::class, 'sheet'])
     ->name('dashboard.clinic-teacher.class-masterlist.sheet');
 

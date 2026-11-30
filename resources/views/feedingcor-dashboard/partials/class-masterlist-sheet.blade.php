@@ -13,7 +13,8 @@
 	for (the adviser) prints as a rule to write on, never an invented value.
 
 	Expects: $rows (printRows()), $widths (the model's column widths),
-	$downloadUrl (this class's download under the reader's own path),
+	$downloadUrl (this class's download, or null for a reader who may not
+	download — the Clinic Teacher reads the sheet and prints it only),
 	$letterhead (SchoolLetterhead::for), $seals (SchoolLetterhead::seals),
 	$classLabel ("GRADE 7 - MATIYAGA"), $schoolYear.
 --}}
@@ -28,7 +29,9 @@
 @endphp
 <div class="sheet-tools">
 	<div class="sheet-btns">
-		<a href="{{ $downloadUrl }}" class="btn btn-secondary">Download Excel</a>
+		@if ($downloadUrl)
+			<a href="{{ $downloadUrl }}" class="btn btn-secondary">Download Excel</a>
+		@endif
 		<button type="button" class="btn btn-ghost" data-print-class-masterlist>Print Form</button>
 	</div>
 </div>

@@ -83,15 +83,33 @@
 				@if (session('error'))
 					<div class="flash err" role="alert">{{ session('error') }}</div>
 				@endif
-				<label class="selector-label" for="classMasterlistSelect">Class Masterlist</label>
-				<select id="classMasterlistSelect" class="select selector-input" autocomplete="off" aria-label="Select a class masterlist">
-					<option value="">Choose a class...</option>
-					@forelse ($classMasterlistClasses ?? [] as $classOption)
-						<option value="{{ $classOption }}">{{ str_replace(' / ', ' - ', $classOption) }}</option>
-					@empty
-						<option value="" disabled>No classes on file yet</option>
-					@endforelse
-				</select>
+				<div class="class-masterlist-grid">
+					<div class="class-masterlist-class">
+						<label class="selector-label" for="classMasterlistSelect">Class Masterlist</label>
+						<select id="classMasterlistSelect" class="select selector-input" autocomplete="off" aria-label="Select a class masterlist">
+							<option value="">Choose a class...</option>
+							@forelse ($classMasterlistClasses ?? [] as $classOption)
+								<option value="{{ $classOption }}">{{ str_replace(' / ', ' - ', $classOption) }}</option>
+							@empty
+								<option value="" disabled>No classes on file yet</option>
+							@endforelse
+						</select>
+					</div>
+					<div class="class-masterlist-year">
+						<label class="selector-label" for="classMasterlistYearSelect">School Year</label>
+						<select id="classMasterlistYearSelect" class="select selector-input" autocomplete="off" aria-label="Select the school year of the class masterlist">
+							@foreach ($classMasterlistYears ?? [] as $yearOption)
+								<option value="{{ $yearOption }}" @selected($yearOption === $schoolYear)>{{ $yearOption }}</option>
+							@endforeach
+						</select>
+					</div>
+					@if ($classMasterlistDownloads ?? false)
+						<div class="class-masterlist-all">
+							<a href="{{ route('dashboard.school-nurse.class-masterlist', ['all' => 1, 'school_year' => $schoolYear]) }}"
+							   class="btn btn-secondary" id="classMasterlistAllLink">Download All Classes</a>
+						</div>
+					@endif
+				</div>
 			</section>
 		@endif
 
@@ -319,7 +337,11 @@
 				<div class="sheet-status" id="mlDraftStatus">Draft not saved yet.</div>
 				<div class="sheet-btns">
 					<button type="button" class="btn btn-primary" id="saveMlDraftBtn">Save Draft</button>
-					<button type="button" class="btn btn-secondary" data-download-excel>Download Excel</button>
+					{{-- A list of learners leaves the system only with the roles
+					     that answer for it; the Clinic Teacher prints it. --}}
+					@unless ($forClinicTeacher)
+						<button type="button" class="btn btn-secondary" data-download-excel>Download Excel</button>
+					@endunless
 					<button type="button" class="btn btn-ghost" id="printMlBtn">Print Form</button>
 					<button type="button" class="btn btn-warn" id="clearMlDraftBtn">Clear</button>
 				</div>
@@ -392,7 +414,9 @@
 				<div class="sheet-status" id="mlbDraftStatus">Draft not saved yet.</div>
 				<div class="sheet-btns">
 					<button type="button" class="btn btn-primary" id="saveMlbDraftBtn">Save Draft</button>
-					<button type="button" class="btn btn-secondary" data-download-excel>Download Excel</button>
+					@unless ($forClinicTeacher)
+						<button type="button" class="btn btn-secondary" data-download-excel>Download Excel</button>
+					@endunless
 					<button type="button" class="btn btn-ghost" id="printMlbBtn">Print Form</button>
 					<button type="button" class="btn btn-warn" id="clearMlbDraftBtn">Clear</button>
 				</div>
@@ -464,6 +488,11 @@
 	const classSelect = document.getElementById('classMasterlistSelect');
 	const classPanel = document.getElementById('classMasterlistPanel');
 	const classSheetUrl = @json($forClinic ? route($forClinicTeacher ? 'dashboard.clinic-teacher.class-masterlist.sheet' : 'dashboard.school-nurse.class-masterlist.sheet') : null);
+	// The School Year filter: each year's classes, and the all-classes download
+	// that follows the year chosen.
+	const classYearSelect = document.getElementById('classMasterlistYearSelect');
+	const classesByYear = @json((object) ($classMasterlistClassesByYear ?? []));
+	const classAllLink = document.getElementById('classMasterlistAllLink');
 
 	// Adviser-entered students grouped by grade level (one grade per form).
 	// Re-read by the live refresh below when the coordinator's pulse moves.
@@ -1234,7 +1263,8 @@
 		}
 		classPanel.classList.add('is-loading');
 		try {
-			const response = await fetch(`${classSheetUrl}?class=${encodeURIComponent(chosen)}`, {
+			const year = classYearSelect ? String(classYearSelect.value || '') : '';
+			const response = await fetch(`${classSheetUrl}?class=${encodeURIComponent(chosen)}&school_year=${encodeURIComponent(year)}`, {
 				headers: { Accept: 'text/html', 'X-Requested-With': 'XMLHttpRequest' },
 				credentials: 'same-origin',
 				cache: 'no-store',
@@ -1265,6 +1295,45 @@
 			if (classSelect.value !== '' && templateSelect) {
 				templateSelect.value = '';
 			}
+			syncSelectedTemplate();
+			loadClassSheet();
+		});
+	}
+
+	// A new year lists that year's classes; the class chosen stays chosen
+	// when the year has it, and its sheet is read again for that year.
+	if (classYearSelect && classSelect) {
+		classYearSelect.addEventListener('change', () => {
+			const year = String(classYearSelect.value || '');
+			const classes = Array.isArray(classesByYear[year]) ? classesByYear[year] : [];
+			const kept = classes.includes(classSelect.value) ? classSelect.value : '';
+
+			classSelect.replaceChildren();
+			const prompt = document.createElement('option');
+			prompt.value = '';
+			prompt.textContent = 'Choose a class...';
+			classSelect.appendChild(prompt);
+			if (classes.length === 0) {
+				const none = document.createElement('option');
+				none.value = '';
+				none.disabled = true;
+				none.textContent = 'No classes on file for this year';
+				classSelect.appendChild(none);
+			}
+			classes.forEach((value) => {
+				const option = document.createElement('option');
+				option.value = value;
+				option.textContent = value.replace(' / ', ' - ');
+				classSelect.appendChild(option);
+			});
+			classSelect.value = kept;
+
+			if (classAllLink) {
+				const url = new URL(classAllLink.href, window.location.href);
+				url.searchParams.set('school_year', year);
+				classAllLink.href = url.toString();
+			}
+
 			syncSelectedTemplate();
 			loadClassSheet();
 		});

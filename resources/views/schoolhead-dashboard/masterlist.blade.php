@@ -10,6 +10,8 @@
 		$mlRoleLabel = \App\Support\AccountSettings::roleLabel($mlRole);
 		// The clinic reads this list under its own path, the head under theirs.
 		$mlRoutePrefix = $mlRole === 'clinic_teacher' ? 'dashboard.clinic-teacher' : 'dashboard.school-nurse';
+		// The Clinic Teacher reads the list on screen and takes no file away.
+		$mlDownloads = \App\Http\Controllers\SchoolHeadMasterlistController::offersDownload(request());
 	@endphp
 	<title>Nutritional Health Status - {{ $mlIsNurse ? $mlRoleLabel : 'School Head' }} - SIGLA</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,8 +98,9 @@
 					<span>Read-only &mdash; measurements are recorded by the class adviser</span>
 				</p>
 			</div>
+			@if ($mlDownloads)
 			<div class="sh-actions">
-				<a class="btn btn-secondary" href="{{ route($mlIsNurse ? $mlRoutePrefix.'.nutritional-status.export' : 'dashboard.school-head.masterlist.export', request()->query()) }}">
+				<a class="btn btn-secondary" href="{{ route($mlIsNurse ? $mlRoutePrefix.'.nutritional-status.export': 'dashboard.school-head.masterlist.export', request()->query()) }}">
 					<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
 					Export list
 				</a>
@@ -112,6 +115,7 @@
 					<span data-print-label>Print list</span>
 				</a>
 			</div>
+			@endif
 		</div>
 
 		<p class="flash err" id="shPrintError" role="alert" hidden></p>

@@ -80,12 +80,23 @@ class FeedingCoordinatorController extends Controller
         // The class advisers' blank CLASS MASTERLIST is theirs alone (it is
         // downloaded from the adviser's own Enroll Student panel). The clinic's
         // copy of this page offers each class's list filled from the roster
-        // instead (ClassMasterlistRoster).
+        // instead (ClassMasterlistRoster), for any school year on record.
+        $masterlistYears = $forClinic ? ClassMasterlistRoster::schoolYears($institutionId ? (int) $institutionId : null) : [];
+        $masterlistClasses = [];
+        foreach ($masterlistYears as $masterlistYear) {
+            $masterlistClasses[$masterlistYear] = ClassMasterlistRoster::classes($institutionId ? (int) $institutionId : null, $masterlistYear);
+        }
+
         return view('feedingcor-dashboard.sbfp-forms', [
             'forClinic' => $forClinic,
             'forClinicTeacher' => $request->session()->get('active_role') === 'clinic_teacher',
-            // Every class on the roll, for the clinic's filled Class Masterlist.
-            'classMasterlistClasses' => $forClinic ? ClassMasterlistRoster::classes($institutionId ? (int) $institutionId : null) : [],
+            // Every class on the roll this year, for the clinic's filled Class
+            // Masterlist, and each year's classes for its School Year filter.
+            'classMasterlistClasses' => $masterlistClasses[StudentHealthRecord::currentSchoolYear()] ?? [],
+            'classMasterlistYears' => $masterlistYears,
+            'classMasterlistClassesByYear' => $masterlistClasses,
+            // Only the School Nurse takes the masterlist away as a file.
+            'classMasterlistDownloads' => in_array((string) $request->session()->get('active_role'), ClinicClassMasterlistController::SCHOOL_DOWNLOAD_ROLES, true),
             'studentsByGrade' => $studentsByGrade,
             'gradeOptions' => array_keys($studentsByGrade),
             'sectionsByGrade' => $sectionsByGrade,
@@ -290,6 +301,9 @@ class FeedingCoordinatorController extends Controller
     /** The page's forms that download as a workbook. The narrative is a PDF. */
     public const WORKBOOK_TEMPLATES = ['bmi-report', 'feeding-beneficiaries', 'feeding-masterlist'];
 
+    /** The workbooks that name learners, which the Clinic Teacher may not download. */
+    public const LEARNER_LIST_TEMPLATES = ['feeding-beneficiaries', 'feeding-masterlist'];
+
     /**
      * Download Excel: the form on screen, as a workbook laid out as the form.
      *
@@ -313,6 +327,14 @@ class FeedingCoordinatorController extends Controller
         $template = (string) $request->input('template', '');
         if (! in_array($template, self::WORKBOOK_TEMPLATES, true)) {
             return back()->with('error', 'Choose a form to download.');
+        }
+
+        // The two master lists name learners. The Clinic Teacher reads and
+        // prints them but takes no file of learners away (set 2026-11-30, the
+        // panel's masterlist download); the BMI report is counts only.
+        if (in_array($template, self::LEARNER_LIST_TEMPLATES, true)
+            && $request->session()->get('active_role') === 'clinic_teacher') {
+            abort(403, 'The Clinic Teacher cannot download a list of learners.');
         }
 
         $institutionId = $request->session()->get('active_institution_id');

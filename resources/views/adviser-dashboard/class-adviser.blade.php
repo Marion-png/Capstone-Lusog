@@ -350,6 +350,8 @@
                     <p class="ms-page-sub">{{ $ov['grade_section'] }} &middot; Manage your students' health profiles and track their well-being.</p>
                 </div>
                 <div class="ms-header-actions">
+                    {{-- This section's CLASS MASTERLIST, filled from the roster (.xlsx). --}}
+                    <a href="{{ route('dashboard.class-adviser.class-masterlist') }}" class="btn btn-secondary" id="downloadMasterlistLink">Download Masterlist</a>
                     <a href="{{ route('dashboard.class-adviser.close-year') }}" class="btn btn-secondary" id="closeSchoolYearLink">Close School Year</a>
                     <button type="button" class="btn" id="openAddStudentBtn">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>

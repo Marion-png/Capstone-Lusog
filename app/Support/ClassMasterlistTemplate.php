@@ -115,7 +115,7 @@ final class ClassMasterlistTemplate
      * UNRECORDED_BAND), each learner on one numbered line and no spare lines.
      *
      * @param  array<string, string>  $letterhead  App\Support\SchoolLetterhead::for()
-     * @param  array<string, list<array{last: string, first: string, middle: string, lrn: string}>>|null  $learners
+     * @param  array<string, list<array{last: string, first: string, middle: string, lrn: string, remarks?: string}>>|null  $learners
      * @return array{rows: list<array{cells: list<string>, register: string}>, merges: list<array{0: int, 1: int, 2: int, 3: int}>, widths: list<int>, file_name: string}
      */
     public static function build(array $letterhead, string $classLabel, string $schoolYear, string $adviser, ?array $learners = null): array
@@ -192,7 +192,7 @@ final class ClassMasterlistTemplate
                     $learner['first'],
                     $learner['middle'],
                     $learner['lrn'],
-                    '',
+                    $learner['remarks'] ?? '',
                 ], self::R_LINE);
             }
         }

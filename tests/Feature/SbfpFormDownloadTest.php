@@ -354,8 +354,12 @@ class SbfpFormDownloadTest extends TestCase
         $this->download(['template' => 'bmi-report'], 'school_nurse', '/dashboard/school-nurse/forms/download')
             ->assertOk()
             ->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
-        $this->download(['template' => 'feeding-masterlist'], 'clinic_teacher', '/dashboard/clinic-teacher/forms/download')
+        // The Clinic Teacher downloads the BMI report (counts only), never a
+        // list of learners (the panel's masterlist download, 2026-11-30).
+        $this->download(['template' => 'bmi-report'], 'clinic_teacher', '/dashboard/clinic-teacher/forms/download')
             ->assertOk();
+        $this->download(['template' => 'feeding-masterlist'], 'clinic_teacher', '/dashboard/clinic-teacher/forms/download')
+            ->assertForbidden();
     }
 
     #[Test]

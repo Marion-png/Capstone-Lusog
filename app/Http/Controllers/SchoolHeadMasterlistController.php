@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\StudentHealthRecord;
 use App\Support\AccountSettings;
+use App\Support\AuditTrail;
+use App\Support\ClassMasterlistWorkbook;
 use App\Support\FeedingAttendanceFlag;
 use App\Support\FeedingBeneficiarySummary;
 use App\Support\MasterlistSheet;
@@ -18,6 +20,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
+use OpenSpout\Common\Entity\Cell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -88,6 +91,14 @@ class SchoolHeadMasterlistController extends Controller
      */
     private const READ_ROLES = ['school_head', 'school_nurse', 'clinic_teacher'];
 
+    /**
+     * The roles that may take the list away as a file (Export list, Print
+     * list). The Clinic Teacher reads it on screen only (set 2026-11-30, the
+     * panel's masterlist download): a file leaves the system's access
+     * controls, so it goes only to the roles that answer for the whole school.
+     */
+    public const DOWNLOAD_ROLES = ['school_head', 'school_nurse'];
+
     public function index(Request $request): View|RedirectResponse
     {
         if (! $this->mayRead($request)) {
@@ -114,7 +125,12 @@ class SchoolHeadMasterlistController extends Controller
             return redirect()->route('login')->with('error', 'Only the School Head can export the masterlist.');
         }
 
+        if (! self::offersDownload($request)) {
+            abort(403, 'Only the School Head and the School Nurse can download the masterlist.');
+        }
+
         $data = $this->build($request);
+        $this->auditDownload('Exported the learner masterlist', $data, count($data['rows']));
 
         // tempnam() creates the file it names, so the reservation is released
         // before the writer claims the .xlsx path — otherwise every export
@@ -145,29 +161,33 @@ class SchoolHeadMasterlistController extends Controller
         $number = 0;
         foreach ($data['rows'] as $row) {
             $number++;
-            $writer->addRow(Row::fromValues([
-                $number,
-                $row['lrn'],
-                $row['name'],
-                $row['section'],
-                $row['sex'] !== '' ? $row['sex'] : '—',
-                $row['age'] !== '' ? $row['age'] : '—',
-                $row['baseline_weight'] !== '' ? $row['baseline_weight'] : '—',
-                $row['baseline_height'] !== '' ? $row['baseline_height'] : '—',
-                $row['baseline_bmi'] !== '' ? $row['baseline_bmi'] : '—',
-                $row['endline_weight'] !== '' ? $row['endline_weight'] : '—',
-                $row['endline_height'] !== '' ? $row['endline_height'] : '—',
-                $row['endline_bmi'] !== '' ? $row['endline_bmi'] : '—',
-                $row['baseline'] !== '' ? $row['baseline'] : SchoolHeadOverview::NOT_MEASURED,
-                $row['endline'] !== '' ? $row['endline'] : SchoolHeadOverview::NOT_MEASURED,
-                SchoolHeadOverview::movementLabel($row['movement']),
-                $row['baseline_hfa'] !== '' ? $row['baseline_hfa'] : '—',
-                $row['endline_hfa'] !== '' ? $row['endline_hfa'] : '—',
-                $row['standing_label'],
-                // An em dash, never 0%: no confirmed session is not a turnout of nothing.
-                $row['rate'] !== null ? $this->percent($row['rate']).'%' : '—',
-                ...($data['showFlags'] ? [$row['attendance_label']] : []),
-            ]));
+            // Text cells stay text: a name typed as "=..." is never a formula.
+            $writer->addRow(new Row(array_map(
+                static fn ($value): Cell => is_string($value) ? ClassMasterlistWorkbook::text($value) : Cell::fromValue($value),
+                [
+                    $number,
+                    $row['lrn'],
+                    $row['name'],
+                    $row['section'],
+                    $row['sex'] !== '' ? $row['sex'] : '—',
+                    $row['age'] !== '' ? $row['age'] : '—',
+                    $row['baseline_weight'] !== '' ? $row['baseline_weight'] : '—',
+                    $row['baseline_height'] !== '' ? $row['baseline_height'] : '—',
+                    $row['baseline_bmi'] !== '' ? $row['baseline_bmi'] : '—',
+                    $row['endline_weight'] !== '' ? $row['endline_weight'] : '—',
+                    $row['endline_height'] !== '' ? $row['endline_height'] : '—',
+                    $row['endline_bmi'] !== '' ? $row['endline_bmi'] : '—',
+                    $row['baseline'] !== '' ? $row['baseline'] : SchoolHeadOverview::NOT_MEASURED,
+                    $row['endline'] !== '' ? $row['endline'] : SchoolHeadOverview::NOT_MEASURED,
+                    SchoolHeadOverview::movementLabel($row['movement']),
+                    $row['baseline_hfa'] !== '' ? $row['baseline_hfa'] : '—',
+                    $row['endline_hfa'] !== '' ? $row['endline_hfa'] : '—',
+                    $row['standing_label'],
+                    // An em dash, never 0%: no confirmed session is not a turnout of nothing.
+                    $row['rate'] !== null ? $this->percent($row['rate']).'%' : '—',
+                    ...($data['showFlags'] ? [$row['attendance_label']] : []),
+                ]
+            )));
         }
 
         $writer->close();
@@ -209,9 +229,18 @@ class SchoolHeadMasterlistController extends Controller
                 : redirect()->route('login')->with('error', $message);
         }
 
+        if (! self::offersDownload($request)) {
+            $message = 'Only the School Head and the School Nurse can download the nutritional health status list.';
+
+            return $request->expectsJson()
+                ? response()->json(['message' => $message], 403)
+                : abort(403, $message);
+        }
+
         $data = $this->build($request);
         $filters = $data['filters'];
         $rows = $this->onScreen($request, $data['rows']);
+        $this->auditDownload('Printed the nutritional health status list as a workbook', $data, $rows->count());
 
         // The same columns the table draws for the weighing on screen. Grade
         // and Section are split, and named, as the coordinator's form names
@@ -794,6 +823,36 @@ class SchoolHeadMasterlistController extends Controller
             strtolower(trim((string) $request->session()->get('active_role', ''))),
             self::READ_ROLES,
             true,
+        );
+    }
+
+    /** Whether the signed-in reader may take the list as a file (Export list, Print list). */
+    public static function offersDownload(Request $request): bool
+    {
+        return in_array(
+            strtolower(trim((string) $request->session()->get('active_role', ''))),
+            self::DOWNLOAD_ROLES,
+            true,
+        );
+    }
+
+    /**
+     * A file of learners left the system: who took it (AuditTrail reads the
+     * session), the school year, what it was narrowed to and how many learners.
+     *
+     * @param  array<string, mixed>  $data  build()
+     */
+    private function auditDownload(string $what, array $data, int $learners): void
+    {
+        $scope = $this->scopeLine($data['filters']);
+
+        AuditTrail::record(
+            'downloaded',
+            'LearnerMasterlist',
+            null,
+            $what.', S.Y. '.$data['schoolYear'].' — '.($scope !== '' ? $scope : 'All grades and sections')
+                .' ('.$learners.' '.($learners === 1 ? 'learner' : 'learners').')',
+            ['school_year' => $data['schoolYear'], 'scope' => $scope !== '' ? $scope : 'All grades and sections', 'learners' => $learners],
         );
     }
 

@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use OpenSpout\Common\Entity\Cell;
+use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Border;
 use OpenSpout\Common\Entity\Style\BorderName;
@@ -17,10 +18,11 @@ use OpenSpout\Writer\XLSX\Writer as XlsxWriter;
  * The CLASS MASTERLIST model (App\Support\ClassMasterlistTemplate), written
  * out as a workbook.
  *
- * One writer for every reader who downloads the form: the class adviser, who
- * fills it in and uploads it back, and the school nurse, who keeps it beside
- * the SBFP forms. It used to live inside AdviserController, which is how a
- * second reader would have ended up with a second copy of the layout.
+ * One writer for every reader who downloads the form: the class adviser (the
+ * blank form to fill in, or their own section filled) and the School Nurse
+ * (any class, or every class at once, one sheet each). It used
+ * to live inside AdviserController, which is how a second reader would have
+ * ended up with a second copy of the layout.
  */
 final class ClassMasterlistWorkbook
 {
@@ -42,6 +44,37 @@ final class ClassMasterlistWorkbook
      */
     public static function write(array $template): string
     {
+        return self::writeSheets([ClassMasterlistTemplate::SHEET_NAME => $template]);
+    }
+
+    /**
+     * Several classes in one workbook, one sheet each, named by its class
+     * ("GRADE 7 - MATIYAGA"): the all-sections download.
+     *
+     * @param  array<string, array{rows: list<array{cells: list<string>, register: string}>, merges: list<array{0: int, 1: int, 2: int, 3: int}>, widths: list<int>}>  $templates  class => its form
+     */
+    public static function writeAll(array $templates): string
+    {
+        $sheets = [];
+
+        foreach ($templates as $class => $template) {
+            $parts = explode(' / ', (string) $class, 2);
+            $sheets[self::sheetName(ClassMasterlistTemplate::classLabel($parts[0], $parts[1] ?? ''), $sheets)] = $template;
+        }
+
+        return self::writeSheets($sheets !== [] ? $sheets : [ClassMasterlistTemplate::SHEET_NAME => [
+            'rows' => [], 'merges' => [], 'widths' => ClassMasterlistTemplate::WIDTHS,
+        ]]);
+    }
+
+    /**
+     * Every cell is written as text, the LRN included: a twelve-digit LRN
+     * written as a number would open in Excel as 1.00E+11.
+     *
+     * @param  array<string, array{rows: list<array{cells: list<string>, register: string}>, merges: list<array{0: int, 1: int, 2: int, 3: int}>, widths: list<int>}>  $sheets  sheet name => its form
+     */
+    private static function writeSheets(array $sheets): string
+    {
         // tempnam() creates the file it names, so the reservation is released
         // before the writer claims the .xlsx path — otherwise every download
         // leaves an empty temp file behind.
@@ -51,34 +84,75 @@ final class ClassMasterlistWorkbook
 
         $options = new XlsxOptions;
 
-        foreach ($template['widths'] as $column => $width) {
+        // Every sheet is the one form, so the widths are the form's.
+        foreach (ClassMasterlistTemplate::WIDTHS as $column => $width) {
             $options->setColumnWidth((float) $width, $column + 1);
         }
 
-        foreach ($template['merges'] as [$left, $top, $right, $bottom]) {
-            $options->mergeCells($left, $top, $right, $bottom);
+        $index = 0;
+        foreach ($sheets as $template) {
+            foreach ($template['merges'] as [$left, $top, $right, $bottom]) {
+                $options->mergeCells($left, $top, $right, $bottom, $index);
+            }
+            $index++;
         }
 
         $writer = new XlsxWriter($options);
         $writer->openToFile($path);
-        $writer->getCurrentSheet()->setName(ClassMasterlistTemplate::SHEET_NAME);
 
         $styles = self::styles();
 
         try {
-            foreach ($template['rows'] as $row) {
-                $style = $styles[$row['register']] ?? $styles[ClassMasterlistTemplate::R_PLAIN];
+            $first = true;
+            foreach ($sheets as $name => $template) {
+                $sheet = $first ? $writer->getCurrentSheet() : $writer->addNewSheetAndMakeItCurrent();
+                $sheet->setName((string) $name);
+                $first = false;
 
-                $writer->addRow(new Row(array_map(
-                    static fn (string $value): Cell => Cell::fromValue($value, $style),
-                    $row['cells']
-                )));
+                foreach ($template['rows'] as $row) {
+                    $style = $styles[$row['register']] ?? $styles[ClassMasterlistTemplate::R_PLAIN];
+
+                    $writer->addRow(new Row(array_map(
+                        static fn (string $value): Cell => self::text($value, $style),
+                        $row['cells']
+                    )));
+                }
             }
         } finally {
             $writer->close();
         }
 
         return $path;
+    }
+
+    /**
+     * A cell that is only ever text. Cell::fromValue() reads a value opening
+     * with "=" as a formula, so a name typed as "=HYPERLINK(...)" would run
+     * when the file is opened; a StringCell never does.
+     */
+    public static function text(string $value, ?Style $style = null): Cell
+    {
+        return $value === '' ? Cell::fromValue('', $style) : new StringCell($value, $style);
+    }
+
+    /**
+     * A sheet name Excel accepts: at most 31 characters, none of : \ / ? * [ ],
+     * and unique in the workbook.
+     *
+     * @param  array<string, mixed>  $taken
+     */
+    private static function sheetName(string $label, array $taken): string
+    {
+        $base = trim((string) preg_replace('/[:\\\\\/?*\[\]]+/', ' ', $label));
+        $base = mb_substr($base !== '' ? $base : ClassMasterlistTemplate::SHEET_NAME, 0, 31);
+        $name = $base;
+
+        for ($n = 2; isset($taken[$name]); $n++) {
+            $suffix = ' ('.$n.')';
+            $name = mb_substr($base, 0, 31 - mb_strlen($suffix)).$suffix;
+        }
+
+        return $name;
     }
 
     /**

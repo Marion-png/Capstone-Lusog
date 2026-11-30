@@ -124,7 +124,6 @@ class SchoolSealSeparationTest extends TestCase
             'Nurse nutritional status data export' => ['school_nurse', 'GET', 'dashboard/school-nurse/nutritional-status/export', [], false],
             'Clinic Teacher SBFP forms page' => ['clinic_teacher', 'GET', 'dashboard/clinic-teacher/forms', [], true],
             'Clinic Teacher BMI report workbook' => ['clinic_teacher', 'POST', 'dashboard/clinic-teacher/forms/download', ['template' => 'bmi-report'], true],
-            'Clinic Teacher nutritional status workbook' => ['clinic_teacher', 'GET', 'dashboard/clinic-teacher/nutritional-status/print', [], true],
             'Incident report blank form' => ['school_nurse', 'GET', 'health-records/students/{lrn}/incidents/blank-form', [], true],
             'Consent form print (nurse)' => ['school_nurse', 'GET', 'dashboard/consent-forms/{form}/print', [], false],
             'Consent form print (School Head)' => ['school_head', 'GET', 'dashboard/school-head/consent-forms/{form}/print', [], false],

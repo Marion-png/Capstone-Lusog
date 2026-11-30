@@ -14,8 +14,9 @@ use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
 /**
- * The School Nurse and the Clinic Teacher download any class's CLASS
- * MASTERLIST from Forms & Templates, filled from their own school's roster.
+ * The School Nurse and the Clinic Teacher read any class's CLASS MASTERLIST on
+ * Forms & Templates, filled from their own school's roster; only the School
+ * Nurse downloads it (the Clinic Teacher reads and prints).
  */
 class ClinicClassMasterlistTest extends TestCase
 {
@@ -25,10 +26,13 @@ class ClinicClassMasterlistTest extends TestCase
 
     private Institution $otherSchool;
 
+    /** role => [forms page, download route or null, sheet route] */
     private const ROUTES = [
         'school_nurse' => ['dashboard.school-nurse.forms', 'dashboard.school-nurse.class-masterlist', 'dashboard.school-nurse.class-masterlist.sheet'],
-        'clinic_teacher' => ['dashboard.clinic-teacher.forms', 'dashboard.clinic-teacher.class-masterlist', 'dashboard.clinic-teacher.class-masterlist.sheet'],
+        'clinic_teacher' => ['dashboard.clinic-teacher.forms', null, 'dashboard.clinic-teacher.class-masterlist.sheet'],
     ];
+
+    private const NURSE_DOWNLOAD = 'dashboard.school-nurse.class-masterlist';
 
     protected function setUp(): void
     {
@@ -136,7 +140,7 @@ class ClinicClassMasterlistTest extends TestCase
         $this->learner('Other', 'Class', 'Grade 7 / Masipag', 'Male', '100000000016');
         $this->learner('Other', 'School', 'Grade 7 / Matiyaga', 'Male', '100000000017', [], $this->otherSchool);
 
-        foreach (self::ROUTES as $role => [, $download]) {
+        foreach (['school_nurse' => self::NURSE_DOWNLOAD] as $role => $download) {
             $response = $this->withSession($this->readerSession($role))
                 ->get(route($download, ['class' => 'Grade 7 / Matiyaga']))
                 ->assertOk()
@@ -174,14 +178,12 @@ class ClinicClassMasterlistTest extends TestCase
     {
         $this->learner('Lopez', 'Rina', 'Grade 9 / Hidden', 'Female', '100000000021', [], $this->otherSchool);
 
-        foreach (self::ROUTES as $role => [$page, $download]) {
-            foreach (['Grade 9 / Hidden', '', 'Grade 7'] as $class) {
-                $this->withSession($this->readerSession($role))
-                    ->from(route($page))
-                    ->get(route($download, ['class' => $class]))
-                    ->assertRedirect(route($page))
-                    ->assertSessionHas('error');
-            }
+        foreach (['Grade 9 / Hidden', '', 'Grade 7'] as $class) {
+            $this->withSession($this->readerSession('school_nurse'))
+                ->from(route('dashboard.school-nurse.forms'))
+                ->get(route(self::NURSE_DOWNLOAD, ['class' => $class]))
+                ->assertRedirect(route('dashboard.school-nurse.forms'))
+                ->assertSessionHas('error');
         }
     }
 
@@ -218,8 +220,15 @@ class ClinicClassMasterlistTest extends TestCase
             $this->assertLessThan(strpos($html, 'FEMALE'), strpos($html, '100000000041'));
             $this->assertLessThan(strpos($html, '100000000042'), strpos($html, 'FEMALE'));
 
-            // Its Download Excel is this class's workbook, under this role's path.
-            $this->assertStringContainsString('href="'.e(route($download, ['class' => 'Grade 7 / Matiyaga'])).'"', $html);
+            // The nurse's Download Excel is this class's workbook for the year
+            // on screen; the Clinic Teacher is offered no download at all.
+            if ($download !== null) {
+                $this->assertStringContainsString('href="'.e(route($download, ['class' => 'Grade 7 / Matiyaga', 'school_year' => StudentHealthRecord::currentSchoolYear()])).'"', $html);
+                $this->assertStringContainsString('Download Excel', $html);
+            } else {
+                $this->assertStringNotContainsString('Download Excel', $html, $role);
+                $this->assertStringNotContainsString('class-masterlist/download', $html, $role);
+            }
             $this->assertStringContainsString('data-print-class-masterlist', $html);
         }
     }
@@ -250,11 +259,18 @@ class ClinicClassMasterlistTest extends TestCase
     {
         $this->learner('Reyes', 'Ana', 'Grade 7 / Matiyaga', 'Female', '100000000031');
 
-        foreach (['school_head', 'class_adviser', 'feeding_coor', 'clinic_staff'] as $role) {
+        // A class adviser with no assigned section is refused too: their own
+        // section is the only one they may download (ClassMasterlistDownloadTest).
+        foreach (['school_head', 'class_adviser', 'feeding_coor', 'clinic_staff', 'clinic_teacher'] as $role) {
             $this->withSession($this->readerSession($role))
-                ->get(route('dashboard.school-nurse.class-masterlist', ['class' => 'Grade 7 / Matiyaga']))
-                ->assertRedirect(route('login'));
+                ->get(route(self::NURSE_DOWNLOAD, ['class' => 'Grade 7 / Matiyaga']))
+                ->assertForbidden();
         }
+
+        // The Clinic Teacher's own path has no download route at all.
+        $this->withSession($this->readerSession('clinic_teacher'))
+            ->get('/dashboard/clinic-teacher/class-masterlist/download?class=Grade+7+%2F+Matiyaga')
+            ->assertNotFound();
 
         // The coordinator's own copy of the forms page carries no such control.
         $this->withSession($this->readerSession('feeding_coor'))
