@@ -19,7 +19,7 @@ The end-user survey stays. It is the right instrument for how people *perceive* 
 
 | Instrument | What it measures | How to run it |
 |---|---|---|
-| **Automated test suite** (PHPUnit; 2,421 tests on 1 Dec 2026) | Functional correctness, access control, encryption, audit integrity, fault handling, query budgets | `composer run test` (in-memory database; never touches Railway) |
+| **Automated test suite** (PHPUnit; 2,428 tests on 1 Dec 2026) | Functional correctness, access control, encryption, audit integrity, fault handling, query budgets | `composer run test` (in-memory database; never touches Railway) |
 | **`php artisan quality:measure`** (added for this evaluation) | From the live database: the VLM's correctness, data encryption correctness, audit trail integrity / attribution / retention, password storage | Read-only, reports totals only; `--json=<file>` keeps the results |
 | **`php artisan quality:probe`** (added for this evaluation) | Response time (mean, median, p95, max), throughput and failures of the running site, signed in or not, with *n* simultaneous users | See §4.2 |
 | **`php artisan audit:verify`** | Re-checks every audit entry's HMAC seal | Read-only |
@@ -42,23 +42,23 @@ Under **Baseline**, a value is what was measured on 1 December 2026. "—" means
 | Sub-characteristic | ISO/IEC 25023 measure | Formula | How it is measured in LUSOG | Proposed target | Baseline |
 |---|---|---|---|---|---|
 | Functional completeness | FCp-1-G Functional coverage | X = 1 − A/B; A = specified functions missing, B = functions specified | B = the test cases in `docs/test-cases.md` (one per required function, by role). A = cases with no working function | 1.00 | — (run the test cases) |
-| Functional correctness | FCr-1-G Functional correctness | X = 1 − A/B; A = functions giving an incorrect result, B = functions considered | (1) The automated suite: A = failing tests, B = tests. (2) The test cases above, executed by hand. (3) **The consent-form VLM**, two ways: the live review log (`quality:measure`) and the labelled set (`quality:vlm-benchmark`, §5) | (1) 1.00 (2) 1.00 (3) see §5 | (1) **2,421 / 2,421 = 1.00** (3) live: 11 / 11 values kept (1 form, too few to conclude) |
+| Functional correctness | FCr-1-G Functional correctness | X = 1 − A/B; A = functions giving an incorrect result, B = functions considered | (1) The automated suite: A = failing tests, B = tests. (2) The test cases above, executed by hand. (3) **The consent-form VLM**, two ways: the live review log (`quality:measure`) and the labelled set (`quality:vlm-benchmark`, §5) | (1) 1.00 (2) 1.00 (3) see §5 | (1) **2,428 / 2,428 = 1.00** (3) live: 11 / 11 values kept (1 form, too few to conclude) |
 | Functional appropriateness | FAp-1-G Functional appropriateness of usage objective | X = 1 − A/B; A = functions missing or incorrect for a user's objective, B = functions that objective needs | For each role, list the tasks its users must do (the role sections of `docs/test-cases.md`). In the task-based test, count the tasks a user could not finish without a workaround | ≥ 0.95 per role | — |
 
 ### 2.2 Performance efficiency
 
 | Sub-characteristic | ISO/IEC 25023 measure | Formula | How it is measured in LUSOG | Proposed target | Baseline |
 |---|---|---|---|---|---|
-| Time behaviour | PTb-1-G Mean response time | X = Σ(response time) / n | `quality:probe`: each page requested *n* times; time from first byte sent to last byte received, as the user waits | Page mean ≤ 1,000 ms | `/login`: **603 ms** (n = 30) |
-| | PTb-2-G Response time adequacy | X = A / B; A = mean response time, B = target response time (≤ 1 is adequate) | Mean from the probe ÷ the target | ≤ 1.0 | `/login`: 603 / 1,000 = **0.60** |
-| | — p95 response time (supplementary) | 95th percentile of the same samples | `quality:probe` | ≤ 3,000 ms | `/login`: **1,361 ms** |
+| Time behaviour | PTb-1-G Mean response time | X = Σ(response time) / n | `quality:probe`: each page requested *n* times; time from first byte sent to last byte received, as the user waits | Page mean ≤ 1,000 ms | Sign-in page **381 ms** (n = 30). Signed in as School Nurse (n = 20 each): dashboard **1,076**, Health Records **1,484**, consultation log **1,168**, medicine inventory **949 ms**. **Met on 2 of 5 pages** |
+| | PTb-2-G Response time adequacy | X = A / B; A = mean response time, B = target response time (≤ 1 is adequate) | Mean from the probe ÷ the target | ≤ 1.0 | Sign-in 0.38; dashboard 1.08, Health Records 1.48, consultation log 1.17, medicine inventory 0.95 |
+| | — p95 response time (supplementary) | 95th percentile of the same samples | `quality:probe` | ≤ 3,000 ms | Sign-in 744; dashboard 1,854, Health Records 2,283, consultation log 2,165, medicine inventory 1,721 ms. **Met on 5 of 5** |
 | | PTb-3-G Mean turnaround time | X = Σ(completion time) / n, for jobs that take long | Time from *Read the answer from the photo* to the reading on screen; time to generate each export (SF8, SBFP forms, MLAT). Use a stopwatch or the browser's Network tab, n ≥ 10 each | Photo reading ≤ 60 s; export ≤ 10 s | — |
-| | PTb-5-G Mean throughput | X = completed requests / time | `quality:probe` with `--concurrency` | ≥ 5 req/s at 10 users | `/login`, 10 users: **9.7 req/s**; 40 users: **18.2 req/s** |
+| | PTb-5-G Mean throughput | X = completed requests / time | `quality:probe` with `--concurrency` | ≥ 5 req/s at 10 users | Sign-in page: 7.0 req/s at 10 users, 20.8 at 40. Nurse dashboard: **3.1 req/s at 10 users** (not met), 5.0 at 20, 5.6 at 40 |
 | | — Database round trips per page (supplementary) | Queries per page, fixed whatever the list length | `DashboardQueryBudgetTest` (16 tests), `AdviserDashboardQueryBudgetTest` (4) | All within budget | **20 / 20 pass** |
 | Resource utilization | PRu-1-G Mean processor utilization | X = Σ(CPU used) / (CPU available × n samples) | Railway metrics for `lusog-web`, over the evaluation period and during the load test | ≤ 0.70 at peak | 7 days: mean **0.00003 of 8 vCPU** (idle) |
 | | PRu-2-G Mean memory utilization | X = Σ(memory used) / (memory available × n) | Railway metrics | ≤ 0.70 at peak | 7 days: mean **0.116 GB**, max 0.194 GB of 8 GB (**0.014 / 0.024**) |
-| Capacity | PCa-2-G User access capacity | Largest number of simultaneous users served with no failure and within the response-time target | `quality:probe --concurrency` raised step by step (1, 5, 10, 20, 40) on a signed-in page, until p95 > 3,000 ms or a request fails | ≥ the school's clinic and adviser staff signed in at once (count them, e.g. 40) | `/login`: **40 users (the highest tested), 0 failures in 400 requests**, p95 1,491 ms. Signed-in pages: — |
-| | PCa-1-G Transaction processing capacity | Most transactions per unit time within the target | As above, counting completed requests per second at the highest level that still met the target | — | `/login`: **≥ 18.2 req/s** (40 users, still within target) |
+| Capacity | PCa-2-G User access capacity | Largest number of simultaneous users served with no failure and within the response-time target | `quality:probe --concurrency` raised step by step (1, 5, 10, 20, 40) on a signed-in page, until p95 > 3,000 ms or a request fails | ≥ the school's clinic and adviser staff signed in at once (count them, e.g. 40) | Sign-in page: **≥ 40 users** (0 failures in 730 requests, p95 never over 1.7 s). Nurse dashboard: **0 failures at any level up to 40 users**, but p95 is 3,087 ms at 10 users, 3,917 at 20 and 10,829 at 40, so **fewer than 10 users** are served within the 3-second target |
+| | PCa-1-G Transaction processing capacity | Most transactions per unit time within the target | As above, counting completed requests per second at the highest level that still met the target | — | Sign-in page ≥ 20.8 req/s; nurse dashboard ≈ 3 req/s |
 
 ### 2.3 Compatibility
 
@@ -83,7 +83,7 @@ The survey stays the main instrument here, because these sub-characteristics are
 | User error protection | UEp-1-G Avoidance of user operation error | X = A / B; A = user inputs protected from causing a malfunction, B = inputs that could be | Inventory of each form's inputs: server-side validation, plausibility checks (`MeasurementPlausibilityTest`), a confirmation step before an irreversible write (e.g. the consent *Confirm Upload*) | ≥ 0.95 | — |
 | | UEp-3-S User error recoverability | X = A / B; A = user errors the system can recover from, B = user errors tested | Test cases that make a mistake on purpose (wrong learner, wrong file, Back from a confirmation) and check it can be undone | ≥ 0.90 | — |
 | User interface aesthetics | UIn-1-S Appearance aesthetics of user interfaces | User rating | **Perception only**: kept in the survey | Survey mean ≥ 4.0 / 5 | — |
-| Accessibility | UAc-1-G Accessibility for users with disabilities | X = A / B; A = functions usable by users with a given disability, B = functions | Lighthouse accessibility score and axe violations on each role's main pages; WCAG 2.1 AA contrast; keyboard-only run of the test cases | Lighthouse 100; 0 contrast failures | Public pages (sign-in, account request, terms, admin sign-in): **4 / 4 score 100**. They scored 93–95 at first, all for colour contrast: the muted text token `--lg-ink-soft` was 4.34:1 on cream (AA needs 4.5:1), now `#617168` (5.07:1) app-wide, and the admin page's small gold label was 2.2:1, now 4.6:1. Signed-in pages: — |
+| Accessibility | UAc-1-G Accessibility for users with disabilities | X = A / B; A = functions usable by users with a given disability, B = functions | Lighthouse accessibility score and axe violations on each role's main pages; WCAG 2.1 AA contrast; keyboard-only run of the test cases | Lighthouse 100; 0 contrast failures | **9 / 9 pages score 100** in production: the 4 public pages (sign-in, account request, terms, admin sign-in) and 5 School Nurse pages (dashboard, Health Records, consultation log, medicine inventory, consent list). At first they scored 93–98. Fixes, 1 Dec 2026: muted text `--lg-ink-soft` `#6B7C72` → `#617168` (4.34 → 5.07:1) everywhere; the legacy green `--g700` `#1F8A4C` → `#1B7842` (4.37 → 5.51:1 on white); the admin page's gold label (2.2 → 4.6:1); one heading out of order on Health Records. Other roles' pages: — |
 | | UAc-2-S Supported languages adequacy | X = A / B; A = languages supported, B = languages needed | English interface; consent letter in Cebuano as printed | 1.00 | 2 / 2 |
 
 ### 2.5 Reliability
@@ -93,10 +93,10 @@ The survey stays the main instrument here, because these sub-characteristics are
 | Maturity | RMa-1-G Fault correction | X = A / B; A = faults corrected, B = faults detected | The testers' reports (November 2026): items fixed ÷ items reported. Each fix carries a regression test (`TesterReportNovemberTest`) | ≥ 0.95 before final defense | — (count the reports) |
 | | RMa-2-G Mean time between failures (MTBF) | X = operation time ÷ number of failures | Failures = HTTP 5xx responses and crashed deployments (Railway), over the evaluation period | ≥ 720 h (one per month at most) | 7 days: 0 failures; 0 of the last 30 deployments crashed |
 | | RMa-3-G Failure rate | X = failures ÷ requests | Railway HTTP error rate (5xx ÷ requests) | ≤ 0.001 | 7 days: **0 / 11** (traffic too low to conclude) |
-| | RMa-4-S Test coverage | X = A / B; A = test cases executed, B = test cases required | Automated: tests run ÷ tests in the suite. Manual: test cases executed ÷ cases in `docs/test-cases.md`. Line coverage needs a coverage driver (`pcov` or Xdebug, not installed) | 1.00 executed; line coverage ≥ 0.80 | Automated **2,421 / 2,421**; manual —; line —|
+| | RMa-4-S Test coverage | X = A / B; A = test cases executed, B = test cases required | Automated: tests run ÷ tests in the suite. Manual: test cases executed ÷ cases in `docs/test-cases.md`. Line coverage needs a coverage driver (`pcov` or Xdebug, not installed) | 1.00 executed; line coverage ≥ 0.80 | Automated **2,428 / 2,428**; manual —; line —|
 | Availability | RAv-1-G System availability | X = A / B; A = time the system was up, B = time it was scheduled to be up | The Uptime workflow checks `https://sigla-web.up.railway.app/up` every 5 minutes for the evaluation period (≥ 30 days); `quality:uptime` gives passed checks ÷ checks | ≥ 0.995 | — (starts once the workflow is on `main`) |
 | | RAv-2-G Mean down time | X = total down time ÷ number of outages | `quality:uptime`: failed checks within two intervals of each other are one outage, each failed check counted as one 5-minute interval | ≤ 15 min | — |
-| Fault tolerance | RFt-1-G Failure avoidance | X = A / B; A = fault patterns the system survives without a failure, B = fault patterns tested | Automated fault-injection tests: one Gemini reading fails and the other stands, flagged for review (`ConsentReadingCrossCheckTest` 20); both fail and the adviser fills the form by hand (`ConsentFormScanTest` 109); RxNorm down and the dispense continues, retried later (`RxNormAllergyCheckTest`); a table not yet migrated and the page falls back; a session expired or missing its school and the user is signed out (`InstitutionScopeTest`, `SessionLifecycleTest`) | 1.00 | All pass (part of the 2,421) |
+| Fault tolerance | RFt-1-G Failure avoidance | X = A / B; A = fault patterns the system survives without a failure, B = fault patterns tested | Automated fault-injection tests: one Gemini reading fails and the other stands, flagged for review (`ConsentReadingCrossCheckTest` 20); both fail and the adviser fills the form by hand (`ConsentFormScanTest` 109); RxNorm down and the dispense continues, retried later (`RxNormAllergyCheckTest`); a table not yet migrated and the page falls back; a session expired or missing its school and the user is signed out (`InstitutionScopeTest`, `SessionLifecycleTest`) | 1.00 | All pass (part of the 2,428) |
 | | RFt-3-S Mean fault notification time | Mean time from a fault to someone being told | Uptime monitor alert delay; Railway deploy-failure e-mail | ≤ 10 min | — |
 | Recoverability | RRe-1-G Mean recovery time | X = Σ(time to recover) / n | (1) A failed deployment: Railway keeps the previous one serving, so recovery time is 0. (2) A bad deployment: time to roll back in Railway. (3) Database: time to restore a Railway backup into a copy and verify it (a drill, never against production) | (2) ≤ 5 min (3) ≤ 60 min | (1) The 3 failed builds of 30 Nov caused **no down time**; latest deploy live in 48 s. (2), (3): — |
 | | RRe-2-S Backup data completeness | X = A / B; A = data items backed up, B = data items to back up | Railway Postgres backups (enabled, frequency), plus the files under encrypted storage. Restore drill: rows and files restored ÷ rows and files at backup time | 1.00 | — (confirm backups are on) |
@@ -111,7 +111,7 @@ The survey stays the main instrument here, because these sub-characteristics are
 | Integrity | SIn-1-G Data integrity | X = 1 − A/B; A = data items altered without authorisation, B = data items checked | Audit trail: each entry's HMAC seal recomputed (`quality:measure`, `audit:verify`). Encrypted data: MAC checked on every read | 1.00 | **10,162 / 10,162 sealed entries unaltered**; 1,336 more were written before sealing began |
 | | SIn-2-G Internal data corruption prevention | X = A / B; A = corruption-prevention methods implemented, B = methods required | Checklist: CSRF tokens, server-side validation, MAC on ciphertext, database triggers refusing UPDATE/DELETE on the audit trail (`AuditLogImmutabilityTest` 7), records never overwritten across school years | 1.00 | 5 / 5 |
 | | SIn-3-S Buffer overflow prevention → injection prevention | X = A / B; A = inputs proven safe against injection, B = inputs tested | PHP manages memory, so this is read as injection: `PenetrationTest` 16 (SQL injection, XSS, escaping), and an **OWASP ZAP baseline scan** of the deployed site (count High / Medium alerts) | 1.00; 0 High, 0 Medium | `PenetrationTest` **16 / 16**; ZAP — |
-| | (supplementary) Known vulnerable dependencies | Count of advisories | `composer audit`; `npm audit --omit=dev` (only production code ships) | 0 | Composer: 5 advisories in 3 packages (`symfony/http-kernel`, `symfony/mailer`, `symfony/routing`), fixed on 1 Dec 2026 by `composer update "symfony/*"`: 16 packages, patch and minor versions only, all 2,421 tests still pass. Now **0**, and in production from the next deploy. npm **0** |
+| | (supplementary) Known vulnerable dependencies | Count of advisories | `composer audit`; `npm audit --omit=dev` (only production code ships) | 0 | Composer: 5 advisories in 3 packages (`symfony/http-kernel`, `symfony/mailer`, `symfony/routing`), fixed on 1 Dec 2026 by `composer update "symfony/*"`: 16 packages, patch and minor versions only, all tests still pass. Now **0**, and in production from the next deploy. npm **0** |
 | Non-repudiation | SNo-1-G Digital signature usage | X = A / B; A = events that need proof of origin which carry it, B = such events | Each write and sensitive read is an audit entry that names the actor and is sealed with an HMAC. A paper consent keeps the photographed signature as evidence | 1.00 | Sealed: 1.00 (above); naming the actor: see SAc-1-G |
 | Accountability | SAc-1-G User audit trail completeness | X = A / B; A = accesses recorded in the audit trail, B = accesses made | (1) Automated: actions done in a test, then counted in the trail (`AuditTrailTest` 7). (2) Live: share of entries that name who acted (`quality:measure`) | 1.00 | (1) **7 / 7**; (2) **11,448 / 11,498 = 0.996**. The 50 that name nobody are create, update and delete writes made by maintenance commands run from the console, 2–22 Nov 2026, which have no signed-in user. Stamping those with the command's name would close the gap |
 | | SAc-2-S System log retention | X = A / B; A = how long logs are kept, B = how long they must be kept | Audit trail is append-only (triggers) and has no purge. Required period: the team's retention policy under the Data Privacy Act | ≥ 1.00 | Kept continuously since **7 Sep 2026**, none removed. There are 1,378 IDs missing in 192 small gaps (largest: 46 IDs inside 14 seconds), which fits rolled-back writes; triggers refuse deletion |
@@ -152,25 +152,44 @@ The survey stays the main instrument here, because these sub-characteristics are
 
 | Characteristic | Objective result so far |
 |---|---|
-| Functional suitability | 2,421 / 2,421 automated tests pass. The VLM has been used on 1 live form (11 / 11 values kept), too few to judge, so §5 provides the real measure |
-| Performance efficiency | Sign-in page: mean 603 ms, p95 1,361 ms (1 user). Up to 40 users at once: 0 failures in 730 requests, p95 never over 1.5 s, throughput rising to 18.2 req/s (table below). Server idle at 0.014 of its memory |
+| Functional suitability | 2,428 / 2,428 automated tests pass. The VLM has been used on 1 live form (11 / 11 values kept), too few to judge, so §5 provides the real measure |
+| Performance efficiency | **Partly met.** No request failed at any load. The sign-in page meets every target up to 40 users at once. Signed-in pages meet the p95 target (all under 2.3 s for one user), but 3 of 4 miss the 1-second mean (0.95–1.48 s), and the nurse dashboard stays within 3 s for fewer than 10 users at once (tables below) |
 | Compatibility | 88 / 88 import and export tests pass |
-| Usability | Public pages 4 / 4 at Lighthouse accessibility 100 (after the contrast fix) |
+| Usability | 9 / 9 pages measured score 100 in Lighthouse accessibility (after the contrast fixes) |
 | Reliability | 0 server errors and 0 crashed deployments in the period; failed builds caused no down time |
 | Security | 172 / 172 unauthorised attempts refused; personal data 100% encrypted, 0 plaintext; 10,162 / 10,162 audit seals intact; 58 / 58 passwords bcrypt; dependency advisories 5 → 0 |
 | Maintainability | Coding rules 493 / 493; tests fully autonomous and restartable |
 | Portability | Runs 2 / 2 schools on one code base; deploys in 48 s |
 
-**Capacity run, `/login`, 1 December 2026, 13:45–13:46 PHT** (`quality:probe`; result files in `storage/app/quality/`):
+**Performance runs, 1 December 2026, after 14:30 PHT** (`quality:probe`; result files in `storage/app/quality/`). Pages were requested compressed, as a browser requests them. Earlier runs that day asked for them uncompressed, a fault in the first version of the probe, and are not used: they made Health Records look 4 times slower than it is (2.5 MB instead of 0.2 MB).
+
+*Sign-in page (public):*
 
 | Users at once | Requests | Failed | Mean ms | Median ms | p95 ms | Max ms | Throughput req/s |
 |---|---|---|---|---|---|---|---|
-| 1 | 30 | 0 | 603 | 409 | 1,361 | 2,509 | 1.7 |
-| 10 | 100 | 0 | 510 | 439 | 959 | 1,559 | 9.7 |
-| 20 | 200 | 0 | 610 | 484 | 1,423 | 3,233 | 11.5 |
-| 40 | 400 | 0 | 696 | 521 | 1,491 | 3,679 | 18.2 |
+| 1 | 30 | 0 | 381 | 280 | 744 | 1,576 | 2.6 |
+| 10 | 100 | 0 | 591 | 367 | 1,472 | 2,365 | 7.0 |
+| 20 | 200 | 0 | 596 | 366 | 1,652 | 2,794 | 8.8 |
+| 40 | 400 | 0 | 576 | 416 | 1,371 | 2,514 | 20.8 |
 
-Response time barely rose as the load grew from 1 to 40 users, and throughput kept climbing, so 40 users is not yet the limit. To find the limit, repeat at 60, 80 and 100.
+*Signed in as School Nurse (`quality.nurse`), one user:*
+
+| Page | Requests | Failed | Mean ms | Median ms | p95 ms | Max ms |
+|---|---|---|---|---|---|---|
+| Dashboard | 20 | 0 | 1,076 | 838 | 1,854 | 1,880 |
+| Health Records | 20 | 0 | 1,484 | 1,276 | 2,283 | 3,039 |
+| Consultation log | 20 | 0 | 1,168 | 999 | 2,165 | 3,043 |
+| Medicine inventory | 20 | 0 | 949 | 830 | 1,721 | 2,238 |
+
+*Nurse dashboard under load:*
+
+| Users at once | Requests | Failed | Mean ms | Median ms | p95 ms | Max ms | Throughput req/s |
+|---|---|---|---|---|---|---|---|
+| 10 | 50 | 0 | 1,624 | 1,426 | 3,087 | 5,769 | 3.1 |
+| 20 | 100 | 0 | 2,489 | 2,314 | 3,917 | 5,968 | 5.0 |
+| 40 | 120 | 0 | 5,156 | 3,855 | 10,829 | 11,560 | 5.6 |
+
+The public page barely slowed between 1 and 40 users. A signed-in page reads the school's records from the database on every request, and its throughput levels off near 5 requests a second, so response time grows with each user added. Nothing failed: users wait longer, they are not turned away. Every signed-in request is written to the audit trail, so these runs added about 350 entries naming `quality.nurse`.
 
 Measured from a developer's computer in the Philippines against the Railway service in `asia-southeast1` (Singapore). Response times include that network distance, which is what a school user also experiences. Repeat the probe from a school's own connection for the final figures.
 

@@ -237,11 +237,11 @@
 
             <article class="shr-table-card">
                 <div class="shr-table-head">
-                    <h4>
+                    <h2>
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                         Student Records
                         <span class="shr-count-badge" id="shrCountBadge">{{ count($records) }}</span>
-                    </h4>
+                    </h2>
                     <div class="shr-showing">Showing: <b id="shrShowingLabel">All Students</b></div>
                 </div>
 

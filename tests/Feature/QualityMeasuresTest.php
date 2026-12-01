@@ -211,6 +211,9 @@ class QualityMeasuresTest extends TestCase
 
         Http::assertSent(fn (Request $r) => $r->method() === 'POST'
             && $r['_token'] === 'tok123' && $r['email'] === 'tester.nurse' && $r['password'] === 'pw' && $r['institution_id'] === '60');
+        // Pages are asked for compressed, as a browser asks for them.
+        Http::assertSent(fn (Request $r) => str_ends_with($r->url(), '/dashboard/school-nurse')
+            && str_contains($r->header('Accept-Encoding')[0] ?? '', 'gzip'));
 
         $saved = json_decode((string) file_get_contents($path), true);
         @unlink($path);

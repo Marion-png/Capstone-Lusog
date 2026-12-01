@@ -1,6 +1,6 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
-    --g900: #126B3A; --g700: #1F8A4C; --g300: #BFE3CC; --g100: #E7F5EC;
+    --g900: #126B3A; --g700: #1B7842; --g300: #BFE3CC; --g100: #E7F5EC;
     --bg: #F6F9F7; --card: #fff; --border: #DCE8E0; --text: #1F2D25; --muted: #617168;
     --red: #D95C5C; --amber: #F2B84B; --blue: #3D8FA3;
     --radius: 12px; --shadow: 0 1px 4px rgba(5,46,22,.06), 0 4px 16px rgba(5,46,22,.06);
@@ -86,7 +86,7 @@ html, body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: v
 .cf-stat-hint { font-size: .74rem; color: var(--muted); line-height: 1.4; }
 .cf-stat.is-primary { background: var(--g700); border-color: var(--g700); color: #fff; }
 .cf-stat.is-primary .cf-stat-label,
-.cf-stat.is-primary .cf-stat-hint { color: rgba(255,255,255,.85); }
+.cf-stat.is-primary .cf-stat-hint { color: rgba(255,255,255,.92); } /* 5.1:1 on --g700; .85 was 4.47:1 */
 .cf-table-wrap { overflow-x: auto; }
 .cf-tag { display: inline-block; margin-left: 6px; font-size: .66rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--g100); color: #14653C; border: 1px solid var(--g300); vertical-align: middle; }
 .cf-lrn { color: var(--muted); font-size: .74rem; font-variant-numeric: tabular-nums; letter-spacing: .02em; }

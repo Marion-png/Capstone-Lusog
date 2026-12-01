@@ -196,8 +196,8 @@ body.sn-profile-stacked .profile-backdrop.open { background: transparent; }
 
 .shr-table-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-card); overflow: hidden; margin-top: 16px; }
 .shr-table-head { padding: 14px 18px; border-bottom: 1px solid var(--border); background: #f7faf8; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
-.shr-table-head h4 { display: flex; align-items: center; gap: 9px; font-size: .88rem; font-weight: 700; color: var(--g900); }
-.shr-table-head h4 svg { width: 15px; height: 15px; color: var(--g700); }
+.shr-table-head h2 { display: flex; align-items: center; gap: 9px; font-size: .88rem; font-weight: 700; color: var(--g900); }
+.shr-table-head h2 svg { width: 15px; height: 15px; color: var(--g700); }
 .shr-count-badge { background: var(--g900); color: #fff; font-size: .66rem; font-weight: 700; padding: 2px 10px; border-radius: 999px; }
 .shr-showing { font-size: .72rem; color: var(--text-3); }
 .shr-showing b { color: var(--g900); font-weight: 700; }

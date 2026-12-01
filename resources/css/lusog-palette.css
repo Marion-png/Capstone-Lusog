@@ -108,8 +108,10 @@
 	--g950: #0A3D22;
 	--g900: #0E5730;
 	--g800: #126B3A;
-	--g700: #1F8A4C;
-	--g600: #1F8A4C;
+	/* Text and buttons: #1F8A4C was 4.37:1 on white, under WCAG AA's 4.5:1.
+	   #1B7842 is 5.5:1 on white, 4.9:1 on --g100, and still lighter than --g800. */
+	--g700: #1B7842;
+	--g600: #1B7842;
 	--g500: #43A866;
 	--g400: #6BC08C;
 	--g300: #A9DCBE;

@@ -48,6 +48,16 @@ class ProbeResponseTime extends Command
 
     protected $description = 'Measure response time and throughput of a running LUSOG (PTb-1-G, PTb-5-G, PCa-2-G)';
 
+    /**
+     * Asked for as a browser asks. Guzzle sends no Accept-Encoding of its own,
+     * so without this the site answers uncompressed: Health Records went out as
+     * 2.5 MB instead of 0.2 MB and the probe timed a download no browser makes.
+     */
+    private const BROWSER_HEADERS = [
+        'Accept' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+        'Accept-Encoding' => 'gzip, deflate',
+    ];
+
     public function handle(): int
     {
         $base = rtrim((string) ($this->argument('url') ?: config('app.url')), '/');
@@ -90,7 +100,7 @@ class ProbeResponseTime extends Command
                     $requests = [];
 
                     for ($i = 0; $i < $concurrency; $i++) {
-                        $requests[] = $pool->withOptions(['cookies' => $jar])->withoutRedirecting()->timeout($timeout)->get($url);
+                        $requests[] = $pool->withOptions(['cookies' => $jar])->withHeaders(self::BROWSER_HEADERS)->withoutRedirecting()->timeout($timeout)->get($url);
                     }
 
                     return $requests;
@@ -207,7 +217,7 @@ class ProbeResponseTime extends Command
 
     private function client(CookieJar $jar, int $timeout)
     {
-        return Http::withOptions(['cookies' => $jar])->withoutRedirecting()->timeout($timeout);
+        return Http::withOptions(['cookies' => $jar])->withHeaders(self::BROWSER_HEADERS)->withoutRedirecting()->timeout($timeout);
     }
 
     /** Nearest-rank percentile of an ascending list. */
