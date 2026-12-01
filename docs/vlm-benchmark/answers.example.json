@@ -1,0 +1,44 @@
+{
+    "_read_me": "Copy this file to the folder holding the photos, name it answers.json, and write one entry per photo BEFORE the photo is read. Invented learners only. answer: full | partial | refused | none_marked | multiple_marked (for multiple_marked, also give consent_boxes). Boxes: yes / no. written: the line exactly as the parent wrote it, \"\" when blank. defect (optional): wrong_learner | other_year | sideways | unreadable. learner (optional): the learner the form is being filed for, as the adviser would pick them. Delete this _read_me line before use, or leave it: it is ignored.",
+    "school_year": "2026-2027",
+    "forms": {
+        "form-01.jpg": {
+            "answer": "full",
+            "allergy_boxes": { "allergy": "no", "allergy_food": "no", "allergy_medicine": "no", "prev_immunization": "no", "other_illness": "no" },
+            "written": { "consent_exceptions": "", "refusal_reason": "", "allergy_food": "", "allergy_medicine": "", "prev_immunization": "", "other_illness": "" },
+            "signature_present": true,
+            "learner": { "first_name": "Mira", "last_name": "Dela Paz" }
+        },
+        "form-02.jpg": {
+            "answer": "partial",
+            "allergy_boxes": { "allergy": "yes", "allergy_food": "yes", "allergy_medicine": "no", "prev_immunization": "no", "other_illness": "no" },
+            "written": { "consent_exceptions": "Bakuna", "refusal_reason": "", "allergy_food": "Hipon", "allergy_medicine": "", "prev_immunization": "", "other_illness": "" },
+            "signature_present": true,
+            "learner": { "first_name": "Jonel", "last_name": "Abarquez" }
+        },
+        "form-03.jpg": {
+            "answer": "refused",
+            "allergy_boxes": { "allergy": "yes", "allergy_food": "no", "allergy_medicine": "yes", "prev_immunization": "no", "other_illness": "yes" },
+            "written": { "consent_exceptions": "", "refusal_reason": "Naa siyay sakit karon", "allergy_food": "", "allergy_medicine": "Amoxicillin", "prev_immunization": "", "other_illness": "Asthma" },
+            "signature_present": false,
+            "learner": { "first_name": "Ana Liza", "last_name": "Sumalinog" }
+        },
+        "form-04.jpg": {
+            "answer": "multiple_marked",
+            "consent_boxes": { "all": "yes", "specific": "yes", "deny": "no" },
+            "signature_present": true
+        },
+        "form-05.jpg": {
+            "defect": "wrong_learner",
+            "learner": { "first_name": "Carlo", "last_name": "Villanueva" }
+        },
+        "form-06.jpg": {
+            "defect": "other_year",
+            "answer": "full",
+            "signature_present": true
+        },
+        "form-07.jpg": {
+            "defect": "sideways"
+        }
+    }
+}

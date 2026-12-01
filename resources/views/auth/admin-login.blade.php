@@ -21,7 +21,7 @@
            block and declares them for real. */
         :root {
             --ink:        var(--lg-ink, #1F2D25);
-            --ink-soft:   var(--lg-ink-soft, #6B7C72);
+            --ink-soft:   var(--lg-ink-soft, #617168);
             --line:       var(--lg-border, #DCE8E0);
             --line-firm:  var(--lg-border-strong, #C7DCCE);
             --card:       var(--lg-card, #FFFFFF);
@@ -221,7 +221,8 @@
                 border-color: var(--sk-line);
                 box-shadow: 0 2px 4px rgba(31, 41, 51, .05), 0 22px 50px rgba(20, 83, 45, .12);
             }
-            html .eyebrow { color: var(--sk-accent); }
+            /* The accent gold is too light for small text (2.2:1); this is the same gold at 4.6:1. */
+            html .eyebrow { color: #8E701D; }
             html h1 { color: var(--sk-text); }
             html h1 span { color: var(--sk-secondary); }
             html .control { background: #FFFFFF; border-color: var(--sk-line-strong); }
@@ -229,7 +230,7 @@
             html .btn-primary { background: var(--sk-primary); }
             html .btn-primary:hover { background: var(--sk-secondary); }
             html .btn-secondary { background: #FFFFFF; border-color: var(--sk-line-strong); }
-            html .terms-line { margin-top: 18px; font-size: .74rem; color: var(--lg-ink-soft, #6B7C72); text-align: center; }
+            html .terms-line { margin-top: 18px; font-size: .74rem; color: var(--lg-ink-soft, #617168); text-align: center; }
             html .terms-line a { color: var(--sk-secondary); font-weight: 600; text-decoration: none; }
         }
     </style>

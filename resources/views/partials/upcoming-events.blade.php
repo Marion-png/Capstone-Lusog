@@ -23,7 +23,7 @@
     .evt-board-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--ann-border, #DCE8E0); }
     .evt-board-head svg { width: 17px; height: 17px; color: #1F8A4C; flex-shrink: 0; }
     .evt-board-title { font-family: var(--ann-title-font, inherit); font-size: var(--ann-title-size, .82rem); font-weight: var(--ann-title-weight, 700); color: #1F2D25; }
-    .evt-board-sub { font-size: .72rem; color: #6B7C72; margin-left: 4px; }
+    .evt-board-sub { font-size: .72rem; color: #617168; margin-left: 4px; }
     .evt-add-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: #126B3A; color: #fff; border: none; border-radius: 8px; padding: 7px 13px; font-size: .76rem; font-weight: 600; cursor: pointer; font-family: inherit; }
     .evt-add-toggle:hover { background: #0d3d20; }
     .evt-add-form { display: none; padding: 14px 18px; border-bottom: 1px solid #DCE8E0; background: #f7faf8; }
@@ -47,7 +47,7 @@
     .evt-cat-badge { font-size: .62rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; text-transform: uppercase; letter-spacing: .03em; }
     .evt-cat-deadline { background: #FCECEC; color: #b91c1c; }
     .evt-cat-program { background: #E7F5EC; color: #14653C; }
-    .evt-item-desc { font-size: .78rem; color: #6B7C72; margin-top: 3px; }
+    .evt-item-desc { font-size: .78rem; color: #617168; margin-top: 3px; }
     /* Edit sits before Remove and reads quieter than it: correcting an event
        is the routine act, deleting it the exceptional one. */
     .evt-item-actions { margin-left: auto; flex-shrink: 0; align-self: flex-start; display: flex; align-items: center; gap: 2px; }

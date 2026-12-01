@@ -13,13 +13,13 @@
    rendered on two pages that load different sheets; what it needs, it carries. */
 .sp-panel-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:10px}
 .sp-panel-head h4{margin-bottom:0}
-.sp-panel-count{font-size:.72rem;font-weight:600;color:var(--lg-ink-soft,#6B7C72)}
+.sp-panel-count{font-size:.72rem;font-weight:600;color:var(--lg-ink-soft,#617168)}
 .sp-subhead{display:flex;align-items:center;gap:7px;margin:16px 0 10px;font-size:.78rem;font-weight:700;color:var(--lg-ink,#1F2D25);letter-spacing:.02em}
 .sp-subhead svg{width:14px;height:14px;flex:0 0 auto;color:var(--lg-emerald,#1F8A4C)}
 
 .incident-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .incident-form-grid .field.full{grid-column:1/-1}
-.incident-form-grid label{display:block;font-size:.74rem;font-weight:600;color:var(--lg-ink-soft,#6B7C72);margin-bottom:4px}
+.incident-form-grid label{display:block;font-size:.74rem;font-weight:600;color:var(--lg-ink-soft,#617168);margin-bottom:4px}
 .incident-form-grid input[type=text],
 .incident-form-grid input[type=date],
 .incident-form-grid select,
@@ -37,13 +37,13 @@
 .incident-card{border:1px solid var(--lg-border,#DCE8E0);border-radius:12px;padding:13px 15px;margin-bottom:10px;background:#fff}
 .incident-card-head{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-bottom:8px}
 .incident-date{font-size:.8rem;font-weight:700;color:var(--lg-ink,#1F2D25);font-variant-numeric:tabular-nums}
-.incident-type{font-size:.74rem;color:var(--lg-ink-soft,#6B7C72)}
+.incident-type{font-size:.74rem;color:var(--lg-ink-soft,#617168)}
 .incident-sev{font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px}
 .incident-sev-minor{background:var(--lg-amber-tint,#FDF4E2);color:var(--lg-amber-ink,#8A5A06)}
 .incident-sev-moderate{background:var(--lg-orange-tint,#FDF0E4);color:var(--lg-orange-ink,#9A4E10)}
 .incident-sev-serious{background:#FCECEC;color:#b91c1c}
 .incident-flag{font-size:.68rem;font-weight:600;color:var(--lg-emerald-deep,#126B3A);background:var(--lg-mint,#E7F5EC);padding:3px 9px;border-radius:999px}
-.incident-remove{margin-left:auto;border:none;background:none;font:inherit;font-size:.74rem;font-weight:600;color:var(--muted,#6B7C72);cursor:pointer;padding:3px 7px;border-radius:6px}
+.incident-remove{margin-left:auto;border:none;background:none;font:inherit;font-size:.74rem;font-weight:600;color:var(--muted,#617168);cursor:pointer;padding:3px 7px;border-radius:6px}
 .incident-remove:hover{background:#FCECEC;color:#b91c1c}
 /* Edit sits at the row's far end, with Withdraw after it when there is one. */
 .incident-edit{margin-left:auto;border:none;background:none;font:inherit;font-size:.74rem;font-weight:600;color:var(--lg-emerald-deep,#126B3A);cursor:pointer;padding:3px 7px;border-radius:6px}
@@ -53,7 +53,7 @@
 .incident-desc{margin:0;font-size:.84rem;line-height:1.5;color:var(--lg-ink,#1F2D25);white-space:pre-line}
 .incident-facts{margin-top:9px;padding-top:9px;border-top:1px dashed var(--lg-border,#DCE8E0);display:grid;gap:4px}
 .incident-facts div{display:flex;gap:7px;font-size:.77rem}
-.incident-facts span{color:var(--lg-ink-soft,#6B7C72);flex:0 0 auto}
+.incident-facts span{color:var(--lg-ink-soft,#617168);flex:0 0 auto}
 .incident-facts b{font-weight:600;color:var(--lg-ink,#1F2D25)}
 
 /* ── FDAR ──
@@ -66,7 +66,7 @@
 .fdar-row{display:grid;grid-template-columns:26px 1fr;gap:11px;align-items:start}
 .fdar-letter{width:26px;height:26px;display:grid;place-items:center;border-radius:8px;background:var(--lg-mint,#E7F5EC);color:var(--lg-emerald-deep,#126B3A);font-size:.8rem;font-weight:700;line-height:1}
 .fdar-body label{display:block;font-size:.78rem;font-weight:700;color:var(--lg-ink,#1F2D25);margin-bottom:2px}
-.fdar-hint{margin:0 0 6px;font-size:.72rem;color:var(--lg-ink-soft,#6B7C72)}
+.fdar-hint{margin:0 0 6px;font-size:.72rem;color:var(--lg-ink-soft,#617168)}
 .fdar-body select,
 .fdar-body input,
 .fdar-body textarea{width:100%;font:inherit;font-size:.84rem;color:var(--lg-ink,#1F2D25);background:#fff;border:1px solid var(--lg-border,#DCE8E0);border-radius:8px;padding:8px 10px}
@@ -82,11 +82,11 @@
 .fdar-when input[type=time]{max-width:150px}
 /* The date/time row is not one of the four letters; its gutter mark is a
    clock in the same slot, so the rows still align on the left. */
-.fdar-letter-plain{background:var(--lg-rail,#EEF4F0);color:var(--lg-ink-soft,#6B7C72)}
+.fdar-letter-plain{background:var(--lg-rail,#EEF4F0);color:var(--lg-ink-soft,#617168)}
 .fdar-letter-plain svg{width:14px;height:14px}
 /* The D / A / R rows are the Progress Notes column of the sheet, so they are
    headed as such — a nurse reads "Progress Notes" and expects D, A, R under it. */
-.fdar-subhead{grid-column:1/-1;margin:2px 0 -4px 37px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lg-ink-soft,#6B7C72)}
+.fdar-subhead{grid-column:1/-1;margin:2px 0 -4px 37px;font-size:.7rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lg-ink-soft,#617168)}
 
 /* ── The filed report, read back as the F-DAR sheet ──
    Date/Time | Focus | Progress Notes, the note in D / A / R order and the
@@ -106,20 +106,20 @@
 .fdar-date,
 .fdar-time{display:block;font-variant-numeric:tabular-nums}
 .fdar-date{font-weight:700}
-.fdar-time{margin-top:2px;color:var(--lg-ink-soft,#6B7C72)}
+.fdar-time{margin-top:2px;color:var(--lg-ink-soft,#617168)}
 .fdar-focus-main{display:block;font-weight:600;line-height:1.4;overflow-wrap:anywhere}
-.fdar-focus-kind{display:block;margin-top:3px;font-size:.72rem;color:var(--lg-ink-soft,#6B7C72)}
+.fdar-focus-kind{display:block;margin-top:3px;font-size:.72rem;color:var(--lg-ink-soft,#617168)}
 .fdar-notes-cell{min-width:0}
 .fdar-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:8px;align-items:start}
 .fdar-note+.fdar-note{margin-top:7px}
 .fdar-note-tag{display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
 .fdar-note-tag b{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;background:var(--lg-mint,#E7F5EC);color:var(--lg-emerald-deep,#126B3A);font-size:.72rem;font-weight:700;line-height:1;vertical-align:middle}
-.fdar-note-tag span{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--lg-ink-soft,#6B7C72)}
+.fdar-note-tag span{font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--lg-ink-soft,#617168)}
 .fdar-note-value{margin:0;line-height:1.5;white-space:pre-line;overflow-wrap:anywhere}
 .fdar-signature{margin-top:9px;padding-top:7px;border-top:1px dashed var(--lg-border,#DCE8E0);display:flex;flex-wrap:wrap;gap:4px 12px;font-size:.74rem}
 .fdar-signature-name{font-style:italic;color:var(--lg-ink,#1F2D25)}
-.fdar-signature-time{color:var(--lg-ink-soft,#6B7C72)}
-.fdar-signature-edited{flex-basis:100%;color:var(--lg-ink-soft,#6B7C72)}
+.fdar-signature-time{color:var(--lg-ink-soft,#617168)}
+.fdar-signature-edited{flex-basis:100%;color:var(--lg-ink-soft,#617168)}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 
 .incident-readonly{margin:4px 0}
@@ -144,25 +144,25 @@
 .fdar-exam legend{padding:0 6px;font-size:.72rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--lg-emerald-deep,#126B3A)}
 .fdar-vitals{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:8px}
 .fdar-vital{display:block;min-width:0;margin:0}
-.fdar-body .fdar-vital-label{display:block;font-size:.7rem;font-weight:600;color:var(--lg-ink-soft,#6B7C72);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fdar-body .fdar-vital-label{display:block;font-size:.7rem;font-weight:600;color:var(--lg-ink-soft,#617168);margin-bottom:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fdar-vital-field{position:relative;display:block}
 .fdar-body .fdar-vital-field input{padding-right:52px;font-variant-numeric:tabular-nums}
 /* "breaths/min" is the longest unit; its box keeps the figure clear of it. */
 .fdar-body .fdar-vital-field input[name="exam[respiratory_rate]"]{padding-right:76px}
-.fdar-vital-field em{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.68rem;color:var(--lg-ink-soft,#6B7C72);pointer-events:none;white-space:nowrap}
+.fdar-vital-field em{position:absolute;right:9px;top:50%;transform:translateY(-50%);font-style:normal;font-size:.68rem;color:var(--lg-ink-soft,#617168);pointer-events:none;white-space:nowrap}
 .fdar-exam-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin-top:10px}
 .fdar-exam-field{min-width:0}
 .fdar-exam-field.is-full{grid-column:1/-1}
-.fdar-body .fdar-exam-field label{font-size:.7rem;font-weight:600;color:var(--lg-ink-soft,#6B7C72);margin-bottom:3px}
+.fdar-body .fdar-exam-field label{font-size:.7rem;font-weight:600;color:var(--lg-ink-soft,#617168);margin-bottom:3px}
 
 /* The examination read back under the Data line. */
 .fdar-exam-read{margin:7px 0 0 0;padding:7px 9px;border-radius:8px;background:var(--lg-page,#F4F8F6);display:grid;gap:5px}
-.fdar-exam-read-head{font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lg-ink-soft,#6B7C72)}
+.fdar-exam-read-head{font-size:.66rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lg-ink-soft,#617168)}
 .fdar-exam-vitals{display:flex;flex-wrap:wrap;gap:5px}
 .fdar-exam-chip{display:inline-flex;align-items:baseline;gap:4px;padding:2px 8px;border-radius:999px;background:#fff;border:1px solid var(--lg-border,#DCE8E0);font-size:.74rem;font-variant-numeric:tabular-nums;white-space:nowrap}
 .fdar-exam-chip b{font-size:.66rem;font-weight:700;color:var(--lg-emerald-deep,#126B3A)}
 .fdar-exam-line{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px;font-size:.78rem}
-.fdar-exam-line span{color:var(--lg-ink-soft,#6B7C72);white-space:nowrap}
+.fdar-exam-line span{color:var(--lg-ink-soft,#617168);white-space:nowrap}
 .fdar-exam-line p{margin:0;white-space:pre-line;overflow-wrap:anywhere}
 
 /* ── AI grammar and terms check ── */
@@ -175,7 +175,7 @@
 .incident-proof-title{margin-right:auto;font-size:.78rem;font-weight:700;color:var(--lg-emerald-deep,#126B3A)}
 .incident-proof-item{padding:10px 12px;border-top:1px solid var(--lg-border,#DCE8E0)}
 .incident-proof-item-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:5px}
-.incident-proof-field{margin-right:auto;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--lg-ink-soft,#6B7C72)}
+.incident-proof-field{margin-right:auto;font-size:.7rem;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--lg-ink-soft,#617168)}
 .incident-proof-btn{border:1px solid var(--lg-border,#DCE8E0);background:#fff;font:inherit;font-size:.72rem;font-weight:600;color:var(--lg-ink,#1F2D25);cursor:pointer;padding:4px 10px;border-radius:999px}
 .incident-proof-btn:hover{background:var(--lg-rail,#EEF4F0)}
 .incident-proof-btn.is-primary{background:var(--lg-emerald,#1F8A4C);border-color:var(--lg-emerald,#1F8A4C);color:#fff}

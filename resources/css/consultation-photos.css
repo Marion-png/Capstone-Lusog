@@ -14,7 +14,7 @@
 
 .cphoto-backdrop{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;padding:20px;background:rgba(16,32,24,.55);backdrop-filter:blur(6px)}
 .cphoto-panel{position:relative;width:min(1180px,100%);height:min(90vh,820px);display:grid;grid-template-columns:minmax(0,1fr) 340px;background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(16,32,24,.32);overflow:hidden}
-.cphoto-close{position:absolute;top:10px;right:10px;z-index:3;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--lg-border,#DCE8E0);background:#fff;font-size:1.4rem;line-height:1;color:var(--lg-ink-soft,#6B7C72);cursor:pointer}
+.cphoto-close{position:absolute;top:10px;right:10px;z-index:3;display:flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--lg-border,#DCE8E0);background:#fff;font-size:1.4rem;line-height:1;color:var(--lg-ink-soft,#617168);cursor:pointer}
 .cphoto-close:hover{background:var(--lg-mint,#E7F5EC);color:var(--lg-ink,#1F2D25)}
 
 /* ── The photo ──────────────────────────────────────────────────────
@@ -41,9 +41,9 @@
 /* ── Beside it ──────────────────────────────────────────────────────── */
 .cphoto-side{display:flex;flex-direction:column;min-width:0;min-height:0;border-left:1px solid var(--lg-border,#DCE8E0)}
 .cphoto-head{padding:16px 56px 12px 18px;border-bottom:1px solid var(--lg-border,#DCE8E0)}
-.cphoto-eyebrow,.cphoto-label{font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lg-ink-soft,#6B7C72)}
+.cphoto-eyebrow,.cphoto-label{font-size:.66rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--lg-ink-soft,#617168)}
 .cphoto-head h3{margin:2px 0 0;font-size:1.02rem;color:var(--lg-ink,#1F2D25)}
-.cphoto-sub{margin:2px 0 0;font-size:.78rem;color:var(--lg-ink-soft,#6B7C72)}
+.cphoto-sub{margin:2px 0 0;font-size:.78rem;color:var(--lg-ink-soft,#617168)}
 .cphoto-side-body{flex:1;min-height:0;overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:18px}
 .cphoto-label{margin-bottom:6px}
 
@@ -52,7 +52,7 @@
 .cphoto-visit{padding-bottom:16px;border-bottom:1px solid var(--lg-border,#DCE8E0)}
 .cphoto-visit-notes{margin:0;font-size:.86rem;line-height:1.5;color:var(--lg-ink,#1F2D25);white-space:pre-wrap;overflow-wrap:anywhere}
 .cphoto-visit-notes.is-clamped{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
-.cphoto-visit-notes.is-uncommented{font-size:.8rem;font-style:italic;color:var(--lg-ink-soft,#6B7C72)}
+.cphoto-visit-notes.is-uncommented{font-size:.8rem;font-style:italic;color:var(--lg-ink-soft,#617168)}
 .cphoto-more{display:block;margin-top:4px;padding:0;border:none;background:none;font:inherit;font-size:.74rem;font-weight:600;color:var(--lg-emerald-deep,#126B3A);cursor:pointer}
 .cphoto-visit .cphoto-item-shared{display:inline-block;margin-top:8px}
 .cphoto-visit[hidden],.cphoto-more[hidden],.cphoto-item-shared[hidden],.cphoto-editor[hidden],.cphoto-comment[hidden],.cphoto-edit[hidden]{display:none !important}
@@ -67,14 +67,14 @@
 .cphoto-editor textarea{width:100%;box-sizing:border-box;min-height:84px;resize:vertical;font:inherit;font-size:.86rem;line-height:1.45;padding:8px 10px;border:1px solid var(--lg-border,#DCE8E0);border-radius:8px;background:#fff;color:var(--lg-ink,#1F2D25)}
 .cphoto-editor textarea:focus{outline:none;border-color:var(--lg-emerald,#1F8A4C);box-shadow:var(--lg-focus,0 0 0 3px rgba(31,138,76,.28))}
 .cphoto-editor-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.cphoto-editor-count{margin-left:auto;font-size:.68rem;font-variant-numeric:tabular-nums;color:var(--lg-ink-soft,#6B7C72)}
+.cphoto-editor-count{margin-left:auto;font-size:.68rem;font-variant-numeric:tabular-nums;color:var(--lg-ink-soft,#617168)}
 .cphoto-comment{margin:0;font-size:.92rem;line-height:1.5;color:var(--lg-ink,#1F2D25);white-space:pre-wrap;overflow-wrap:anywhere}
-.cphoto-comment.is-uncommented{font-size:.8rem;font-style:italic;color:var(--lg-ink-soft,#6B7C72)}
-.cphoto-meta{margin-top:6px;font-size:.72rem;color:var(--lg-ink-soft,#6B7C72)}
+.cphoto-comment.is-uncommented{font-size:.8rem;font-style:italic;color:var(--lg-ink-soft,#617168)}
+.cphoto-meta{margin-top:6px;font-size:.72rem;color:var(--lg-ink-soft,#617168)}
 .cphoto-detail-actions{display:flex;align-items:center;gap:12px;margin-top:10px}
 .cphoto-link{font-size:.76rem;font-weight:600;color:var(--lg-emerald-deep,#126B3A);text-decoration:none}
 .cphoto-link:hover{color:var(--lg-emerald,#1F8A4C)}
-.cphoto-remove{margin-left:auto;border:none;background:none;font:inherit;font-size:.74rem;font-weight:600;color:var(--lg-ink-soft,#6B7C72);cursor:pointer;padding:3px 8px;border-radius:6px}
+.cphoto-remove{margin-left:auto;border:none;background:none;font:inherit;font-size:.74rem;font-weight:600;color:var(--lg-ink-soft,#617168);cursor:pointer;padding:3px 8px;border-radius:6px}
 .cphoto-remove:hover{background:var(--lg-danger-tint,#FCECEC);color:var(--lg-danger-ink,#A32B2B)}
 
 /* Every photo on the visit with its own comment. */
@@ -85,11 +85,11 @@
 .cphoto-item.is-active{border-color:var(--lg-emerald,#1F8A4C);background:var(--lg-mint,#E7F5EC)}
 .cphoto-item:focus-visible{outline:none;box-shadow:var(--lg-focus,0 0 0 3px rgba(31,138,76,.28))}
 .cphoto-item img,.cphoto-item-fallback{flex:0 0 auto;width:56px;height:56px;border-radius:8px;object-fit:cover;background:var(--lg-page,#F6F9F7)}
-.cphoto-item-fallback{display:flex;align-items:center;justify-content:center;font-size:.6rem;text-align:center;color:var(--lg-ink-soft,#6B7C72);border:1px dashed var(--lg-border,#DCE8E0)}
+.cphoto-item-fallback{display:flex;align-items:center;justify-content:center;font-size:.6rem;text-align:center;color:var(--lg-ink-soft,#617168);border:1px dashed var(--lg-border,#DCE8E0)}
 .cphoto-item-text{display:flex;flex-direction:column;gap:2px;min-width:0}
 .cphoto-item-comment{font-size:.78rem;line-height:1.35;color:var(--lg-ink,#1F2D25);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
-.cphoto-item-comment.is-uncommented{font-style:italic;color:var(--lg-ink-soft,#6B7C72)}
-.cphoto-item-meta{font-size:.68rem;color:var(--lg-ink-soft,#6B7C72)}
+.cphoto-item-comment.is-uncommented{font-style:italic;color:var(--lg-ink-soft,#617168)}
+.cphoto-item-meta{font-size:.68rem;color:var(--lg-ink-soft,#617168)}
 .cphoto-item-shared{align-self:flex-start;margin-top:2px;padding:1px 7px;border-radius:999px;font-size:.64rem;font-weight:600;background:var(--lg-info-tint,#E8F2F5);color:var(--lg-info-ink,#1F5F70)}
 
 /* Adding a photo, folded away until it is wanted. */
@@ -101,13 +101,13 @@
 .cphoto-add[open] summary{border-bottom:1px solid var(--lg-border,#DCE8E0)}
 .cphoto-upload{display:grid;gap:10px;padding:12px}
 .cphoto-field{display:grid;gap:4px}
-.cphoto-field span{font-size:.72rem;font-weight:600;color:var(--lg-ink-soft,#6B7C72)}
+.cphoto-field span{font-size:.72rem;font-weight:600;color:var(--lg-ink-soft,#617168)}
 .cphoto-field input{font:inherit;font-size:.82rem;border:1px solid var(--lg-border,#DCE8E0);border-radius:8px;padding:7px 9px;background:#fff;min-width:0}
 .cphoto-error{padding:9px 12px;border-radius:8px;background:var(--lg-danger-tint,#FCECEC);color:var(--lg-danger-ink,#A32B2B);font-size:.78rem}
 .cphoto-error[hidden]{display:none}
 .cphoto-upload .btn{justify-self:start}
 
-.cphoto-privacy{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--lg-mint,#E7F5EC);border:1px solid var(--lg-border-strong,#C7DCCE);font-size:.72rem;line-height:1.45;color:var(--lg-ink-soft,#6B7C72)}
+.cphoto-privacy{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-radius:10px;background:var(--lg-mint,#E7F5EC);border:1px solid var(--lg-border-strong,#C7DCCE);font-size:.72rem;line-height:1.45;color:var(--lg-ink-soft,#617168)}
 .cphoto-privacy svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px;color:var(--lg-emerald-deep,#126B3A)}
 
 /* On a phone the dialog is the screen: the photo on top, everything else

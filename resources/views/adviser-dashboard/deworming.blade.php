@@ -70,7 +70,7 @@
                     <div class="calc-grid" style="grid-template-columns:1fr;max-width:220px;">
                         <div class="calc-item"><div class="label">Requested Tablets</div><div class="value" id="tabletsRequested">{{ old('consenting_students', 0) }}</div></div>
                     </div>
-                    <div style="font-size:.72rem;color:#6B7C72;margin-top:6px;">One tablet per consenting student.</div>
+                    <div style="font-size:.72rem;color:#617168;margin-top:6px;">One tablet per consenting student.</div>
                 </div>
 
                 <div style="display:flex;justify-content:flex-end;gap:8px;">

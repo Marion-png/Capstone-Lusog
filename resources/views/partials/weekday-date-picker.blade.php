@@ -65,7 +65,7 @@
 		border: 1px solid var(--lg-border, #DCE8E0);
 		border-radius: 8px;
 		background: var(--lg-card, #fff);
-		color: var(--lg-ink-soft, #6B7C72);
+		color: var(--lg-ink-soft, #617168);
 		font-size: 1rem;
 		font-weight: 700;
 		line-height: 1;
@@ -76,7 +76,7 @@
 	.wdp-nav:focus-visible, .wdp-day:focus-visible { outline: none; box-shadow: var(--lg-focus, 0 0 0 3px rgba(31, 138, 76, .28)); }
 
 	.wdp-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
-	.wdp-dow { padding: 4px 0; text-align: center; font-size: .64rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--lg-ink-soft, #6B7C72); }
+	.wdp-dow { padding: 4px 0; text-align: center; font-size: .64rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--lg-ink-soft, #617168); }
 	.wdp-dow.is-weekend { opacity: .55; }
 	.wdp-day {
 		position: relative;
@@ -101,7 +101,7 @@
 	   rather than merely faded, so it reads as closed and not as "later". */
 	.wdp-day.is-weekend:disabled,
 	.wdp-day.is-closed:disabled {
-		color: var(--lg-ink-soft, #6B7C72);
+		color: var(--lg-ink-soft, #617168);
 		opacity: .55;
 		background: repeating-linear-gradient(135deg, var(--lg-rail, #EEF4F0) 0 4px, transparent 4px 8px);
 		text-decoration: line-through;

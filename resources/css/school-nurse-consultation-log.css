@@ -60,7 +60,7 @@
    than described. The dialog is the only place they appear; a thumbnail in
    the log's row would put a child's injury on a screen anyone walking past
    the clinic desk can read. */
-.clog-photo-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--lg-border,#DCE8E0);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:.75rem;font-weight:600;color:var(--lg-ink-soft,#6B7C72);cursor:pointer}
+.clog-photo-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--lg-border,#DCE8E0);background:#fff;border-radius:8px;padding:5px 10px;font:inherit;font-size:.75rem;font-weight:600;color:var(--lg-ink-soft,#617168);cursor:pointer}
 .clog-photo-btn:hover{background:var(--lg-mint,#E7F5EC);color:var(--lg-emerald-deep,#126B3A);border-color:var(--lg-border-strong,#C7DCCE)}
 .clog-photo-btn svg{width:14px;height:14px}
 /* A visit with photos reads as something to view — the eye, emerald, and the
@@ -69,8 +69,8 @@
 .clog-photo-btn.has-photos{color:var(--lg-emerald-deep,#126B3A);border-color:var(--lg-border-strong,#C7DCCE);background:var(--lg-mint,#E7F5EC)}
 .clog-photo-btn.has-photos:hover{background:#d9efe2}
 .clog-photo-count{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--lg-emerald-deep,#126B3A);color:#fff;font-size:.68rem;font-weight:700;font-variant-numeric:tabular-nums}
-.clog-photo-none{display:inline-flex;align-items:center;gap:6px;padding:5px 0;font-size:.75rem;font-weight:500;color:var(--lg-ink-soft,#6B7C72);cursor:default;user-select:none}
+.clog-photo-none{display:inline-flex;align-items:center;gap:6px;padding:5px 0;font-size:.75rem;font-weight:500;color:var(--lg-ink-soft,#617168);cursor:default;user-select:none}
 .clog-photo-none svg{width:14px;height:14px;opacity:.7}
 /* Who recorded the visit: the name, and the desk they recorded it as. */
 .clog-by{display:block;font-weight:600;color:var(--lg-ink,#1F2D25);white-space:nowrap}
-.clog-by-role{display:block;margin-top:1px;font-size:.72rem;color:var(--lg-ink-soft,#6B7C72);white-space:nowrap}
+.clog-by-role{display:block;margin-top:1px;font-size:.72rem;color:var(--lg-ink-soft,#617168);white-space:nowrap}

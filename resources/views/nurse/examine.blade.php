@@ -15,7 +15,7 @@
             --g700: #1F8A4C; --g600: #1F8A4C; --g500: #43A866;
             --g300: #BFE3CC; --g200: #C4E4D0; --g100: #E7F5EC; --g50: #F2FAF5;
             --bg: #F6F9F7; --card: #ffffff; --border: #DCE8E0;
-            --text-1: #1F2D25; --text-2: #3E5348; --text-3: #6B7C72;
+            --text-1: #1F2D25; --text-2: #3E5348; --text-3: #617168;
             --red: #D95C5C; --amber: #F2B84B;
             --shadow: 0 1px 4px rgba(5,46,22,.06), 0 4px 16px rgba(5,46,22,.06);
             --radius: 14px; --radius-sm: 10px;

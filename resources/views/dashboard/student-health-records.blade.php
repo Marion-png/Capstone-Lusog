@@ -590,7 +590,7 @@
                 <div class="student-profile-section">
                     <h4>Health History <span style="font-size:.72rem;font-weight:400;color:var(--text-3);">(across school years)</span></h4>
                     <div class="js-history-list">
-                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Select a student to view history.</div></div>
+                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Select a student to view history.</div></div>
                     </div>
                 </div>
             </section>
@@ -611,7 +611,7 @@
                 <div class="student-profile-section" id="phaSection">
                     <h4>Health Assessment <span style="font-size:.72rem;font-weight:400;color:var(--text-3);">(MLHAT)</span></h4>
                     <div id="phaStatus">
-                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Select a student to view assessment.</div></div>
+                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Select a student to view assessment.</div></div>
                     </div>
                 </div>
             </section>
@@ -640,7 +640,7 @@
                 <div class="student-profile-section">
                     <h4>Health History <span style="font-size:.72rem;font-weight:400;color:var(--text-3);">(across school years)</span></h4>
                     <div class="js-history-list">
-                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Select a student to view history.</div></div>
+                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Select a student to view history.</div></div>
                     </div>
                 </div>
             </section>
@@ -649,7 +649,7 @@
                 <div class="student-profile-section">
                     <h4>Parental Consent &mdash; Health Services (Sulat-Pahibalo)</h4>
                     <div id="pcConsentStatus">
-                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Select a student to view consent status.</div></div>
+                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Select a student to view consent status.</div></div>
                     </div>
                 </div>
             </section>
@@ -658,7 +658,7 @@
                 <div class="student-profile-section">
                     <h4>Consultation Log</h4>
                     <div id="pConsultList">
-                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Select a student to view consultations.</div></div>
+                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Select a student to view consultations.</div></div>
                     </div>
                 </div>
             </section>
@@ -672,7 +672,7 @@
                 <div class="student-profile-section">
                     <h4>Health Conditions</h4>
                     <div id="shcConditionsList">
-                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Select a student to view conditions.</div></div>
+                        <div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Select a student to view conditions.</div></div>
                     </div>
                 </div>
             </section>
@@ -1032,7 +1032,7 @@ window.shrYearQuery = (glue) => {
                 k.textContent = 'Status:';
                 const v = document.createElement('div');
                 v.className = 'v';
-                v.style.color = '#6B7C72';
+                v.style.color = '#617168';
                 v.textContent = 'Not yet measured.';
                 note.appendChild(k);
                 note.appendChild(v);
@@ -1200,11 +1200,11 @@ window.shrYearQuery = (glue) => {
 
         if (!lrn) {
             setBadge('pConsentBadge', '–');
-            statusEl.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">No LRN available.</div></div>';
+            statusEl.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">No LRN available.</div></div>';
             return;
         }
 
-        statusEl.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Loading&hellip;</div></div>';
+        statusEl.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Loading&hellip;</div></div>';
         setBadge('pConsentBadge', '…');
 
         try {
@@ -1213,7 +1213,7 @@ window.shrYearQuery = (glue) => {
             });
 
             if (!resp.ok) {
-                statusEl.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Could not check consent status.</div></div>';
+                statusEl.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Could not check consent status.</div></div>';
                 return;
             }
 
@@ -1331,7 +1331,7 @@ window.shrYearQuery = (glue) => {
                     </div>`;
             }
         } catch (_err) {
-            statusEl.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Could not load consent status.</div></div>';
+            statusEl.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Could not load consent status.</div></div>';
         }
     };
 
@@ -1351,11 +1351,11 @@ window.shrYearQuery = (glue) => {
         if (warning) { warning.hidden = true; warning.innerHTML = ''; }
         if (section) section.hidden = false;
         if (adviserNote) { adviserNote.hidden = true; adviserNote.innerHTML = ''; }
-        if (!lrn) { showSystems(true); el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">No LRN available.</div></div>'; return; }
-        el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Loading&hellip;</div></div>';
+        if (!lrn) { showSystems(true); el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">No LRN available.</div></div>'; return; }
+        el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Loading&hellip;</div></div>';
         try {
             const resp = await fetch('/api/student-health-assessment?lrn=' + encodeURIComponent(lrn) + (window.shrYearQuery?.('&') || ''), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-            if (!resp.ok) { showSystems(true); el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Could not load assessment.</div></div>'; return; }
+            if (!resp.ok) { showSystems(true); el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Could not load assessment.</div></div>'; return; }
             const d = escDeep(await resp.json());
             if (!d.has_assessment) {
                 // Two different absences, and they belong on two different
@@ -1417,7 +1417,7 @@ window.shrYearQuery = (glue) => {
             ].filter(Boolean);
             const medHistHtml = medItems.length
                 ? `<div style="font-size:.8rem;color:#1d3c31;">${medItems.join(', ')}</div>` + (d.med_current_medications ? row('Current Medications', d.med_current_medications) : '') + (d.med_other_conditions ? row('Other Conditions', d.med_other_conditions) : '')
-                : '<div class="kv"><div class="k">Findings:</div><div class="v" style="color:#6B7C72;">None reported</div></div>';
+                : '<div class="kv"><div class="k">Findings:</div><div class="v" style="color:#617168;">None reported</div></div>';
 
             // Family history
             const famItems = [
@@ -1425,7 +1425,7 @@ window.shrYearQuery = (glue) => {
                 d.fam_heart_disease && 'Heart Disease', d.fam_cancer && 'Cancer',
                 d.fam_mental_health && 'Mental Health Conditions',
             ].filter(Boolean);
-            const famHistHtml = (famItems.length ? `<div style="font-size:.8rem;color:#1d3c31;">${famItems.join(', ')}</div>` : '<div class="kv"><div class="k">Findings:</div><div class="v" style="color:#6B7C72;">None reported</div></div>') +
+            const famHistHtml = (famItems.length ? `<div style="font-size:.8rem;color:#1d3c31;">${famItems.join(', ')}</div>` : '<div class="kv"><div class="k">Findings:</div><div class="v" style="color:#617168;">None reported</div></div>') +
                 (d.fam_genetic_hereditary ? row('Genetic/Hereditary', d.fam_genetic_hereditary) : '');
 
             // Vital signs
@@ -1451,7 +1451,7 @@ window.shrYearQuery = (glue) => {
                 const findings = (val.findings || []).join(', ');
                 const notes = val.notes || '';
                 if (!findings && !notes) return '';
-                return row(label, findings + (notes ? ` <span style="color:#6B7C72;font-size:.76rem;">(${notes})</span>` : ''));
+                return row(label, findings + (notes ? ` <span style="color:#617168;font-size:.76rem;">(${notes})</span>` : ''));
             }).filter(Boolean).join('');
 
             // Oral health
@@ -1481,7 +1481,7 @@ window.shrYearQuery = (glue) => {
                     row('Summary of Findings', d.summary_of_findings) + row('Recommendations', d.recommendations) + row('Examiner Signature', d.examiner_signature)) : ''}`;
         } catch (_err) {
             showSystems(true);
-            el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Could not load assessment.</div></div>';
+            el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Could not load assessment.</div></div>';
         }
     };
 
@@ -1494,16 +1494,16 @@ window.shrYearQuery = (glue) => {
         if (!hosts.length) return;
 
         const el = { set innerHTML(html) { hosts.forEach((host) => { host.innerHTML = html; }); } };
-        if (!lrn) { el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">No LRN available.</div></div>'; return; }
-        el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Loading&hellip;</div></div>';
+        if (!lrn) { el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">No LRN available.</div></div>'; return; }
+        el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Loading&hellip;</div></div>';
         try {
             const resp = await fetch('/api/student-health-history?lrn=' + encodeURIComponent(lrn), { headers: { 'X-Requested-With': 'XMLHttpRequest' } });
-            if (!resp.ok) { el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Could not load history.</div></div>'; return; }
+            if (!resp.ok) { el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Could not load history.</div></div>'; return; }
             const d = escDeep(await resp.json());
             const years = d.years || [];
 
             if (!years.length) {
-                el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">No records on file for this student yet.</div></div>';
+                el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">No records on file for this student yet.</div></div>';
                 return;
             }
 
@@ -1518,16 +1518,16 @@ window.shrYearQuery = (glue) => {
                     <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px;">
                         <span style="font-size:.86rem;font-weight:700;color:#1d3c31;">SY ${y.school_year}</span>
                         ${y.is_current ? '<span style="font-size:.66rem;font-weight:700;padding:2px 8px;border-radius:999px;background:#1F8A4C;color:#fff;">Current</span>' : ''}
-                        <span style="font-size:.76rem;color:#6B7C72;">&mdash; ${y.section || '—'}</span>
+                        <span style="font-size:.76rem;color:#617168;">&mdash; ${y.section || '—'}</span>
                     </div>
                     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
                         <div>
-                            <div style="font-size:.66rem;font-weight:700;color:#6B7C72;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Baseline (${fmt(y.baseline.recorded_at)})</div>
+                            <div style="font-size:.66rem;font-weight:700;color:#617168;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Baseline (${fmt(y.baseline.recorded_at)})</div>
                             <div style="font-size:.78rem;color:#1d3c31;">Ht ${fmt(y.baseline.height_cm, ' cm')} &middot; Wt ${fmt(y.baseline.weight_kg, ' kg')} &middot; BMI ${fmt(y.baseline.bmi)}</div>
                             <div style="font-size:.76rem;color:#3E5348;">${fmt(y.baseline.status)}</div>
                         </div>
                         <div>
-                            <div style="font-size:.66rem;font-weight:700;color:#6B7C72;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Endline (${fmt(y.endline.recorded_at)})</div>
+                            <div style="font-size:.66rem;font-weight:700;color:#617168;text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px;">Endline (${fmt(y.endline.recorded_at)})</div>
                             <div style="font-size:.78rem;color:#1d3c31;">Ht ${fmt(y.endline.height_cm, ' cm')} &middot; Wt ${fmt(y.endline.weight_kg, ' kg')} &middot; BMI ${fmt(y.endline.bmi)}</div>
                             <div style="font-size:.76rem;color:#3E5348;">${fmt(y.endline.status)}</div>
                         </div>
@@ -1535,7 +1535,7 @@ window.shrYearQuery = (glue) => {
                 </div>
             `).join('');
         } catch (_err) {
-            el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Could not load history.</div></div>';
+            el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Could not load history.</div></div>';
         }
     };
 
@@ -1557,12 +1557,12 @@ window.shrYearQuery = (glue) => {
         }
 
         if (!lrn) {
-            el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">No LRN available.</div></div>';
+            el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">No LRN available.</div></div>';
             return;
         }
 
         if (!quiet) {
-            el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Loading&hellip;</div></div>';
+            el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Loading&hellip;</div></div>';
         }
 
         try {
@@ -1572,7 +1572,7 @@ window.shrYearQuery = (glue) => {
             if (lrn !== profileLrn) return;
             if (!resp.ok) {
                 if (!quiet) {
-                    el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Could not load consultations.</div></div>';
+                    el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Could not load consultations.</div></div>';
                 }
                 return;
             }
@@ -1652,7 +1652,7 @@ window.shrYearQuery = (glue) => {
             });
         } catch (_err) {
             if (!quiet && lrn === profileLrn) {
-                el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#6B7C72;">Could not load consultations.</div></div>';
+                el.innerHTML = '<div class="kv"><div class="k">Status:</div><div class="v" style="color:#617168;">Could not load consultations.</div></div>';
             }
         }
     };
@@ -1670,11 +1670,11 @@ window.shrYearQuery = (glue) => {
         if (!listEl) return;
 
         if (!lrn) {
-            listEl.innerHTML = '<div style="font-size:.78rem;color:#6B7C72;">No LRN available for this record.</div>';
+            listEl.innerHTML = '<div style="font-size:.78rem;color:#617168;">No LRN available for this record.</div>';
             return;
         }
 
-        listEl.innerHTML = '<div style="font-size:.78rem;color:#6B7C72;">Loading&hellip;</div>';
+        listEl.innerHTML = '<div style="font-size:.78rem;color:#617168;">Loading&hellip;</div>';
 
         try {
             const resp = await fetch('/api/student-conditions?lrn=' + encodeURIComponent(lrn), {
@@ -1682,14 +1682,14 @@ window.shrYearQuery = (glue) => {
             });
 
             if (!resp.ok) {
-                listEl.innerHTML = '<div style="font-size:.78rem;color:#6B7C72;">No conditions recorded.</div>';
+                listEl.innerHTML = '<div style="font-size:.78rem;color:#617168;">No conditions recorded.</div>';
                 return;
             }
 
             const conditions = escDeep((await resp.json()).conditions || []);
 
             if (!conditions.length) {
-                listEl.innerHTML = '<div style="font-size:.78rem;color:#6B7C72;">No health conditions on file for this student.</div>';
+                listEl.innerHTML = '<div style="font-size:.78rem;color:#617168;">No health conditions on file for this student.</div>';
                 return;
             }
 
@@ -1706,7 +1706,7 @@ window.shrYearQuery = (glue) => {
                 </div>`;
             }).join('');
         } catch (_err) {
-            listEl.innerHTML = '<div style="font-size:.78rem;color:#6B7C72;">Could not load conditions.</div>';
+            listEl.innerHTML = '<div style="font-size:.78rem;color:#617168;">Could not load conditions.</div>';
         }
     };
 

@@ -3,7 +3,6 @@
 namespace App\Http\Controllers;
 
 use App\Models\HealthConsentForm;
-use App\Models\StudentHealthRecord;
 use App\Support\SchoolClock;
 use App\Support\SchoolHeadHealthOverview;
 use App\Support\SchoolHeadOverview;

@@ -4,7 +4,7 @@ body { font-family: 'DM Sans', sans-serif; background: #F6F9F7; color: #1F2D25; 
 .card { background: #fff; border: 1px solid #DCE8E0; border-radius: 14px; box-shadow: 0 1px 4px rgba(5,46,22,.06), 0 4px 16px rgba(5,46,22,.06); }
 .head { padding: 18px 20px; border-bottom: 1px solid #DCE8E0; display: flex; justify-content: space-between; align-items: center; }
 .title { font-family: 'DM Serif Display', serif; font-size: 1.5rem; }
-.sub { font-size: .84rem; color: #6B7C72; margin-top: 4px; }
+.sub { font-size: .84rem; color: #617168; margin-top: 4px; }
 .body { padding: 22px 24px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .field { display: flex; flex-direction: column; gap: 8px; }

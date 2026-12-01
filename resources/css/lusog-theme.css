@@ -26,7 +26,7 @@
 	--lg-page: #F6F9F7;
 	--lg-card: #FFFFFF;
 	--lg-ink: #1F2D25;
-	--lg-ink-soft: #6B7C72;
+	--lg-ink-soft: #617168;   /* 4.5:1 or more on card, cream and beige (WCAG AA) */
 	--lg-border: #DCE8E0;
 	--lg-border-strong: #C7DCCE;
 	--lg-rail: #EEF4F0;           /* zebra / table head fill */

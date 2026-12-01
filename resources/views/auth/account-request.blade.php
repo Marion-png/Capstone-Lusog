@@ -21,7 +21,7 @@
            declares them for real. */
         :root {
             --ink:        var(--lg-ink, #1F2D25);
-            --ink-soft:   var(--lg-ink-soft, #6B7C72);
+            --ink-soft:   var(--lg-ink-soft, #617168);
             --line:       var(--lg-border, #DCE8E0);
             --line-firm:  var(--lg-border-strong, #C7DCCE);
             --card:       var(--lg-card, #FFFFFF);

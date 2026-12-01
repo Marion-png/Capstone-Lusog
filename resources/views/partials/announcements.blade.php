@@ -60,7 +60,7 @@
     .ann-board-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 18px; border-bottom: 1px solid var(--ann-border, #DCE8E0); }
     .ann-board-head svg { width: 17px; height: 17px; color: var(--ann-icon, #1F8A4C); flex-shrink: 0; }
     .ann-board-title { font-family: var(--ann-title-font, inherit); font-size: var(--ann-title-size, .82rem); font-weight: var(--ann-title-weight, 700); color: var(--ann-title, #1F2D25); letter-spacing: .01em; }
-    .ann-board-sub { font-size: .72rem; color: var(--ann-sub, #6B7C72); margin-left: 4px; }
+    .ann-board-sub { font-size: .72rem; color: var(--ann-sub, #617168); margin-left: 4px; }
     .ann-post-toggle { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: var(--ann-btn-bg, #126B3A); color: #fff; border: none; border-radius: 8px; padding: 7px 13px; font-size: .76rem; font-weight: 600; cursor: pointer; font-family: inherit; }
     .ann-post-toggle:hover { background: var(--ann-btn-bg-hover, #0d3d20); }
     .ann-post-form { display: none; padding: 14px 18px; border-bottom: 1px solid #DCE8E0; background: #f7faf8; }
@@ -79,7 +79,7 @@
     .ann-item-time { font-size: .68rem; color: var(--ann-sub, #94a3b8); margin-left: auto; white-space: nowrap; }
     .ann-item-body { font-size: .8rem; color: var(--ann-body, #3E5348); line-height: 1.5; white-space: pre-line; }
     .ann-item-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-    .ann-item-by { font-size: .7rem; color: var(--ann-sub, #6B7C72); }
+    .ann-item-by { font-size: .7rem; color: var(--ann-sub, #617168); }
     /* Archive sits before Remove and reads quieter than it: taking a notice
        off the board is the routine act, destroying it the exceptional one. */
     .ann-item-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
@@ -94,7 +94,7 @@
     /* The board holds BOARD_LIMIT notices. When there are more, it says so —
        an announcement that scrolled off silently is an announcement the nurse
        thinks is still up. */
-    .ann-more-note { padding: 9px 18px; border-top: 1px solid var(--ann-border, #eef3f0); font-size: .72rem; color: var(--ann-sub, #6B7C72); background: #f7faf8; }
+    .ann-more-note { padding: 9px 18px; border-top: 1px solid var(--ann-border, #eef3f0); font-size: .72rem; color: var(--ann-sub, #617168); background: #f7faf8; }
 
     /* Archive button in the head. Ghost, not a second primary: green is the
        brand and the healthy signal, not decoration for every control. */
@@ -117,7 +117,7 @@
     .ann-arch-time { font-size: .68rem; color: #94a3b8; margin-left: auto; white-space: nowrap; }
     .ann-arch-body { font-size: .78rem; color: #3E5348; line-height: 1.5; white-space: pre-line; margin-top: 3px; }
     .ann-arch-meta { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
-    .ann-arch-by { font-size: .68rem; color: #6B7C72; }
+    .ann-arch-by { font-size: .68rem; color: #617168; }
     .ann-arch-actions { margin-left: auto; display: flex; align-items: center; gap: 2px; }
     .ann-arch-restore-btn { background: none; border: none; border-radius: 5px; color: #126B3A; font-size: .7rem; font-weight: 600; cursor: pointer; font-family: inherit; padding: 2px 6px; }
     .ann-arch-restore-btn:hover { background: #E7F5EC; }
@@ -133,9 +133,9 @@
     /* An urgent notice also gets a left rule, so it survives greyscale. */
     .ann-item.is-urgent { border-left: 3px solid #D95C5C; }
     .ann-item.is-important { border-left: 3px solid #F2B84B; }
-    .ann-item-audience { font-size: .68rem; color: var(--ann-sub, #6B7C72); }
+    .ann-item-audience { font-size: .68rem; color: var(--ann-sub, #617168); }
 
-    .ann-aud-note { font-size: .72rem; color: #6B7C72; margin-top: 6px; }
+    .ann-aud-note { font-size: .72rem; color: #617168; margin-top: 6px; }
 </style>
 
 <div class="ann-board">

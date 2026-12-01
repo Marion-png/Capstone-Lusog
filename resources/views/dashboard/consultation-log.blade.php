@@ -329,7 +329,7 @@
 (() => {
     if (typeof Chart === 'undefined') return;
 
-    const ink = '#6B7C72';
+    const ink = '#617168';
     const grid = 'rgba(220, 232, 224, .9)';
     const seriesHealthy = '#126B3A';
 

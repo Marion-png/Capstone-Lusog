@@ -1,7 +1,7 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 :root {
     --g900: #126B3A; --g700: #1F8A4C; --g300: #BFE3CC; --g100: #E7F5EC;
-    --bg: #F6F9F7; --card: #fff; --border: #DCE8E0; --text: #1F2D25; --muted: #6B7C72;
+    --bg: #F6F9F7; --card: #fff; --border: #DCE8E0; --text: #1F2D25; --muted: #617168;
     --red: #D95C5C; --amber: #F2B84B; --blue: #3D8FA3;
     --radius: 12px; --shadow: 0 1px 4px rgba(5,46,22,.06), 0 4px 16px rgba(5,46,22,.06);
 }

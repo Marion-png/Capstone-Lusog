@@ -1,0 +1,35 @@
+# Availability of the deployed LUSOG, for the ISO/IEC 25010 evaluation
+# (docs/iso25010-evaluation.md, RAv-1-G system availability, RAv-2-G mean
+# down time).
+#
+# Every 5 minutes GitHub asks the site's health route whether it is up. A run
+# that succeeds is a check the site passed; a run that fails is a check it
+# failed. `php artisan quality:uptime` counts them.
+#
+# GitHub runs scheduled workflows on a best-effort basis: a check can start a
+# few minutes late or, under load, not at all. A missing check is not counted
+# either way. GitHub also pauses schedules in a repository with no commits for
+# 60 days.
+name: Uptime
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: uptime
+  cancel-in-progress: false
+
+jobs:
+  up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: GET /up
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://sigla-web.up.railway.app/up || echo 000)
+          echo "HTTP $code"
+          test "$code" = "200"

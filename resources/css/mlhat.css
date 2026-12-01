@@ -12,7 +12,7 @@
 .ha-inline-detail:focus { outline: none; border-color: #1F8A4C; }
 
 .ha-systems-table { width: 100%; border-collapse: collapse; font-size: .8rem; }
-.ha-systems-table th { text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: #6B7C72; padding: 8px 10px; border-bottom: 1px solid #DCE8E0; }
+.ha-systems-table th { text-align: left; font-size: .68rem; text-transform: uppercase; letter-spacing: .06em; color: #617168; padding: 8px 10px; border-bottom: 1px solid #DCE8E0; }
 .ha-systems-table td { padding: 8px 10px; border-bottom: 1px solid #eef4f0; vertical-align: top; }
 .ha-systems-table tr:last-child td { border-bottom: none; }
 .ha-sys-name { font-weight: 700; color: #1d3c31; white-space: nowrap; }
@@ -23,7 +23,7 @@
 .ha-chip { display: inline-block; background: #E7F5EC; color: #14653C; font-size: .72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; margin: 2px 4px 2px 0; }
 .ha-chip-muted { background: #f1f5f9; color: #64748b; }
 .ha-kv { display: grid; grid-template-columns: 200px 1fr; gap: 6px 14px; font-size: .84rem; }
-.ha-kv dt { color: #6B7C72; font-size: .76rem; font-weight: 600; padding-top: 2px; }
+.ha-kv dt { color: #617168; font-size: .76rem; font-weight: 600; padding-top: 2px; }
 .ha-kv dd { margin: 0; color: #1F2D25; font-weight: 600; }
 
 @media (max-width: 720px) {

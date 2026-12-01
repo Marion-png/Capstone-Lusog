@@ -35,8 +35,8 @@
 			--os-off-scale:#2F6FB3;
 		}
 		.os-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
-		.os-title{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lg-ink-soft,#6B7C72)}
-		.os-total{font-size:.76rem;color:var(--lg-ink-soft,#6B7C72);font-variant-numeric:tabular-nums}
+		.os-title{font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lg-ink-soft,#617168)}
+		.os-total{font-size:.76rem;color:var(--lg-ink-soft,#617168);font-variant-numeric:tabular-nums}
 		.os-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;background:var(--lg-rail,#EEF4F0)}
 		/* 2px of the surface colour between fills, never a stroke: two
 		   segments that appear to touch are one segment to a reader who
@@ -66,8 +66,8 @@
 		.os-item{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--lg-ink,#1F2D25)}
 		.os-dot{width:10px;height:10px;border-radius:3px;flex:0 0 auto}
 		.os-item b{font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
-		.os-item small{color:var(--lg-ink-soft,#6B7C72);font-variant-numeric:tabular-nums}
-		.os-empty{font-size:.78rem;color:var(--lg-ink-soft,#6B7C72);margin-top:10px}
+		.os-item small{color:var(--lg-ink-soft,#617168);font-variant-numeric:tabular-nums}
+		.os-empty{font-size:.78rem;color:var(--lg-ink-soft,#617168);margin-top:10px}
 	</style>
 @endonce
 @php

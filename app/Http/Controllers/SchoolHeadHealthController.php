@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\StudentHealthRecord;
 use App\Support\SchoolHeadHealthOverview;
 use App\Support\SchoolHeadOverview;
 use App\Support\SchoolPulse;

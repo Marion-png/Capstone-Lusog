@@ -10,7 +10,7 @@
    where the eye slides past it on the way to the Save button.
    ══════════════════════════════════════════════════════════════════════ */
 
-.pf-lede { font-size: .86rem; line-height: 1.55; color: var(--muted, #6B7C72); margin-bottom: 12px; }
+.pf-lede { font-size: .86rem; line-height: 1.55; color: var(--muted, #617168); margin-bottom: 12px; }
 
 /* The file picker reads as a place to drop something, not as a button. */
 .pf-drop {
@@ -28,10 +28,10 @@
 }
 .pf-drop:hover { border-color: var(--g500, #1F8A4C); background: #fff; }
 .pf-drop-label { font-size: .88rem; font-weight: 600; color: var(--g900, #14532d); }
-.pf-drop-hint { font-size: .74rem; color: var(--muted, #6B7C72); }
+.pf-drop-hint { font-size: .74rem; color: var(--muted, #617168); }
 
 .pf-scan-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
-.pf-scan-state { font-size: .78rem; color: var(--muted, #6B7C72); }
+.pf-scan-state { font-size: .78rem; color: var(--muted, #617168); }
 .pf-note {
 	margin-top: 12px; padding: 10px 12px; border-radius: 8px;
 	background: #FDF4E2; border: 1px solid #fcd34d;

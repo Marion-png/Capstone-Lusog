@@ -11,10 +11,10 @@ use App\Support\SchoolHeadHealthOverview;
 use App\Support\SchoolHeadOverview;
 use App\Support\SchoolPulse;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
 
 /**

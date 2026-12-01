@@ -157,7 +157,7 @@
     }
 
     .condition-option-empty {
-        color: #6B7C72;
+        color: #617168;
         text-align: center;
         padding: 16px 12px;
         font-style: italic;

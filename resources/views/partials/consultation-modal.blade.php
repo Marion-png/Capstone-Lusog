@@ -386,7 +386,7 @@
         font-weight: 700;
         letter-spacing: .06em;
         text-transform: uppercase;
-        color: #6B7C72;
+        color: #617168;
     }
     #consultModal optgroup option {
         font-size: .84rem;
@@ -427,7 +427,7 @@
         #consultModal .cm-medicine-grid { grid-template-columns: 1fr; }
     }
     #consultModal .cm-medicine-grid .bmodal-field { margin-bottom: 6px; }
-    #consultModal .cm-dispense-hint { margin: 4px 0 13px; font-size: .72rem; color: #6B7C72; }
+    #consultModal .cm-dispense-hint { margin: 4px 0 13px; font-size: .72rem; color: #617168; }
     #consultModal #cm_allergy_match { margin: 0 0 6px; }
 
     /* Which lot a draw comes out of — a fact about the box in hand, set as a
@@ -440,7 +440,7 @@
     }
     #consultModal .cm-batch[hidden] { display: none; }
     #consultModal .cm-batch-label {
-        font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B7C72;
+        font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #617168;
     }
     #consultModal .cm-batch-value { font-variant-numeric: tabular-nums lining-nums; }
 
@@ -454,14 +454,14 @@
     #consultModal .cm-allergies.has-allergy { border-color: #F1C4BC; background: #FDF1EE; }
     #consultModal .cm-allergies-head {
         display: flex; align-items: center; gap: 6px;
-        font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B7C72;
+        font-size: .68rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #617168;
     }
     #consultModal .cm-allergies.has-allergy .cm-allergies-head { color: #A63A2B; }
     #consultModal .cm-allergies-head svg { width: 13px; height: 13px; flex: 0 0 auto; }
     #consultModal .cm-allergy-list { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; }
     #consultModal .cm-allergy-list li { font-size: .8rem; color: #1d3c31; line-height: 1.35; }
     #consultModal .cm-allergy-kind { font-weight: 700; }
-    #consultModal .cm-allergy-source { display: block; font-size: .68rem; color: #6B7C72; }
+    #consultModal .cm-allergy-source { display: block; font-size: .68rem; color: #617168; }
     #consultModal .cm-allergy-none { color: #3E5348; }
     #consultModal .cm-allergy-unverified { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; border: 1px solid #DDE3DF; background: #EEF1EF; color: #55645C; font-size: .66rem; font-weight: 700; vertical-align: 1px; }
 

@@ -40,7 +40,7 @@
 	--lg-page: #F6F9F7;
 	--lg-card: #FFFFFF;
 	--lg-ink: #1F2D25;
-	--lg-ink-soft: #6B7C72;
+	--lg-ink-soft: #617168;   /* 4.5:1 or more on card, cream and beige (WCAG AA) */
 	--lg-border: #DCE8E0;
 	--lg-border-strong: #C7DCCE;
 	--lg-rail: #EEF4F0;
@@ -87,15 +87,15 @@
 	--ann-shadow: 0 2px 8px rgba(31, 45, 37, .06);
 	--ann-icon: #126B3A;
 	--ann-title: #1F2D25;
-	--ann-sub: #6B7C72;
+	--ann-sub: #617168;
 	--ann-body: #3E5348;
 	--ann-btn-bg: #1F8A4C;
 	--ann-btn-bg-hover: #126B3A;
-	--ann-empty: #6B7C72;
+	--ann-empty: #617168;
 	--clock-bg: #FFFFFF;
 	--clock-border: #DCE8E0;
 	--clock-ink: #1F2D25;
-	--clock-muted: #6B7C72;
+	--clock-muted: #617168;
 	--clock-icon: #1F8A4C;
 
 	/* ── Legacy ramp bridge ──
@@ -123,8 +123,8 @@
 	--border: #DCE8E0;
 	--text-1: #1F2D25;
 	--text-2: #3E5348;
-	--text-3: #6B7C72;
-	--muted: #6B7C72;
+	--text-3: #617168;
+	--muted: #617168;
 
 	--red: #D95C5C;
 	--amber: #F2B84B;

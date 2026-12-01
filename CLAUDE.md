@@ -23,6 +23,12 @@ php artisan test --filter ClassName::methodName   # single test
 # Code style
 ./vendor/bin/pint           # auto-format (Laravel Pint)
 
+# ISO/IEC 25010 objective measures (docs/iso25010-evaluation.md)
+php artisan quality:measure   # read-only against Railway: VLM correctness, encryption, audit, passwords
+php artisan quality:probe <url> --runs=30 --concurrency=10   # response time / throughput of a running site
+php artisan quality:uptime    # availability, from .github/workflows/uptime.yml's checks
+php artisan quality:vlm-benchmark <folder>   # consent reader vs an answer key (spends Gemini quota; invented learners only)
+
 # Database — pending migrations only; safe against the shared database.
 php artisan migrate
 # Never run migrate:fresh, db:wipe, migrate:rollback or key:generate against it

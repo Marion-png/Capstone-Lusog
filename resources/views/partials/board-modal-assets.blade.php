@@ -73,7 +73,7 @@
     }
     .bmodal-eyebrow { font-size: .64rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #1F8A4C; }
     .bmodal-title { font-size: 1rem; font-weight: 700; color: #1F2D25; margin-top: 3px; }
-    .bmodal-sub { font-size: .74rem; color: #6B7C72; margin-top: 3px; }
+    .bmodal-sub { font-size: .74rem; color: #617168; margin-top: 3px; }
     .bmodal-close {
         margin-left: auto;
         flex: 0 0 auto;
@@ -101,7 +101,7 @@
     .bmodal-panel > form { display: flex; flex-direction: column; min-height: 0; max-height: inherit; }
     .bmodal-body { padding: 16px 18px; overflow-y: auto; flex: 1 1 auto; min-height: 0; }
     .bmodal-head, .bmodal-foot { flex: 0 0 auto; }
-    .bmodal-body label { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #6B7C72; margin-bottom: 5px; }
+    .bmodal-body label { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #617168; margin-bottom: 5px; }
     .bmodal-body input, .bmodal-body textarea, .bmodal-body select {
         width: 100%;
         border: 1px solid #d1dbd5;
@@ -139,7 +139,7 @@
         gap: 5px;
         margin-top: 5px;
         font-size: .72rem;
-        color: #6B7C72;
+        color: #617168;
     }
     .bmodal-note svg { width: 12px; height: 12px; flex: 0 0 auto; }
 
@@ -152,7 +152,7 @@
         left: 11px;
         width: 15px;
         height: 15px;
-        color: #6B7C72;
+        color: #617168;
         pointer-events: none;
     }
     .cmcombo input[type="text"] { padding-left: 33px; }
@@ -188,8 +188,8 @@
     .cmcombo-row:hover, .cmcombo-row:focus-visible { background: #E7F5EC; outline: none; }
     .cmcombo-name { font-size: .84rem; font-weight: 600; color: #1F2D25; }
     /* The category is context, not the answer — it never competes with the name. */
-    .cmcombo-cat { margin-left: auto; font-size: .7rem; color: #6B7C72; }
-    .cmcombo-empty { padding: 13px 11px; text-align: center; font-size: .8rem; color: #6B7C72; }
+    .cmcombo-cat { margin-left: auto; font-size: .7rem; color: #617168; }
+    .cmcombo-empty { padding: 13px 11px; text-align: center; font-size: .8rem; color: #617168; }
     /* "Others" is pinned to the bottom of the list, always. The rule marks it
        as the way out rather than one more match — and it sits in the same
        place every time, so the nurse is not chasing it up and down the list

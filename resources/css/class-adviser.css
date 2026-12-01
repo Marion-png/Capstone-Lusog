@@ -1,5 +1,5 @@
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#F6F9F7;--card:#fff;--border:#DCE8E0;--text:#1F2D25;--muted:#6B7C72;--g900:#126B3A;--g700:#1F8A4C;--g300:#BFE3CC;--g100:#E7F5EC;--red:#D95C5C;--amber:#F2B84B;--blue:#3D8FA3;--sidebar:248px;--sidebar-collapsed:76px;--radius-sm:10px;--shadow:0 1px 4px rgba(5,46,22,.06),0 4px 16px rgba(5,46,22,.06)}
+:root{--bg:#F6F9F7;--card:#fff;--border:#DCE8E0;--text:#1F2D25;--muted:#617168;--g900:#126B3A;--g700:#1F8A4C;--g300:#BFE3CC;--g100:#E7F5EC;--red:#D95C5C;--amber:#F2B84B;--blue:#3D8FA3;--sidebar:248px;--sidebar-collapsed:76px;--radius-sm:10px;--shadow:0 1px 4px rgba(5,46,22,.06),0 4px 16px rgba(5,46,22,.06)}
 html,body{height:100%;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow:hidden}
 /* The redesigned .asb-sidebar/.asb-main layout is a normal-flow page (the
    sidebar is fixed, the content isn't height-clamped), so it needs the page
@@ -67,9 +67,9 @@ body:has(.asb-main){height:auto;min-height:100%;overflow:visible}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
 .adviser-dashboard-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
 .dashboard-stat-card{padding:14px;border-left:4px solid #126B3A}
-.dashboard-stat-card span{font-size:.74rem;color:#6B7C72;display:block}
+.dashboard-stat-card span{font-size:.74rem;color:#617168;display:block}
 .dashboard-stat-card b{font-family:'DM Serif Display',serif;font-size:1.7rem;line-height:1.1;color:#183a2b;display:block;margin-top:2px}
-.dashboard-stat-card small{font-size:.72rem;color:#6B7C72}
+.dashboard-stat-card small{font-size:.72rem;color:#617168}
 .dashboard-total{border-left-color:#126B3A}
 .dashboard-wasted{border-left-color:#dc2626}
 /* Incomplete data is entry left to do, not a medical alert — this card
@@ -81,7 +81,7 @@ body:has(.asb-main){height:auto;min-height:100%;overflow:visible}
 .dashboard-pending{border-left-color:#d97706}
 .dashboard-panels-two{display:grid;grid-template-columns:1.2fr 1fr;gap:12px;margin-top:12px}
 .chart-wrap{height:280px;position:relative}
-.chart-note{margin-top:8px;font-size:.74rem;color:#6B7C72}
+.chart-note{margin-top:8px;font-size:.74rem;color:#617168}
 .health-meter-list{display:grid;gap:10px}
 .health-meter-item{display:grid;gap:5px}
 .health-meter-top{display:flex;justify-content:space-between;align-items:center;font-size:.79rem;color:#335746}
@@ -164,16 +164,16 @@ tbody tr:hover td{background:#f7fbf8}
 .attendance-bars{display:flex;align-items:flex-end;gap:8px;height:120px;padding-top:4px}
 .attendance-col{flex:1;min-width:28px;text-align:center}
 .attendance-bar{width:100%;border-radius:7px 7px 0 0;background:linear-gradient(180deg,#3f946b,#25684b);min-height:6px}
-.attendance-month{font-size:.62rem;color:#6B7C72;margin-top:4px;white-space:nowrap}
+.attendance-month{font-size:.62rem;color:#617168;margin-top:4px;white-space:nowrap}
 .attendance-val{font-size:.62rem;color:#315444;font-weight:700}
 .add-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:10px}
 .add-head-left{display:flex;align-items:flex-start;gap:10px}
-.add-back{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;border:1px solid #dbe9e1;color:#6B7C72;text-decoration:none;background:#fff;transition:all .18s ease}
+.add-back{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:999px;border:1px solid #dbe9e1;color:#617168;text-decoration:none;background:#fff;transition:all .18s ease}
 .add-back:hover{border-color:#b9d7c8;color:#126B3A;background:#f4fbf7}
 .add-back svg{width:14px;height:14px}
 .add-title{font-size:1.15rem;font-weight:800;color:#1d3c31}
-.add-sub{font-size:.8rem;color:#6B7C72;margin-top:4px}
-.add-date{font-size:.76rem;color:#6B7C72;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff}
+.add-sub{font-size:.8rem;color:#617168;margin-top:4px}
+.add-date{font-size:.76rem;color:#617168;padding:7px 10px;border:1px solid var(--border);border-radius:8px;background:#fff}
 .class-box{background:#eef9f3;border:1px solid #c8e8d8;border-left:4px solid #1F8A4C;border-radius:10px;padding:10px 12px;margin-bottom:12px}
 .class-box-row{display:flex;align-items:center;gap:8px;font-size:.82rem;color:#2d5c49}
 .class-box-value{font-weight:800;color:#15613f}
@@ -226,7 +226,7 @@ tbody tr:hover td{background:#f7fbf8}
 .calc-box{background:#f4f8f6;border:1px solid #dbe9e1;border-radius:10px;padding:10px}
 .calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:8px}
 .calc-item{text-align:center;background:#fff;border:1px solid #e2ece7;border-radius:8px;padding:8px}
-.calc-item .label{font-size:.66rem;color:#6B7C72}
+.calc-item .label{font-size:.66rem;color:#617168}
 .calc-item .value{font-size:1rem;font-weight:800;color:#1a573f;margin-top:3px;line-height:1.1}
 .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.48);display:none;align-items:center;justify-content:center;z-index:1500;padding:16px}
 .confirm-overlay.open{display:flex}
@@ -239,7 +239,7 @@ tbody tr:hover td{background:#f7fbf8}
 .summary-card{background:#f8faf9;border:1px solid #DCE8E0;border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .summary-card h5{font-size:.8rem;color:#1f5a43;margin-bottom:6px}
 .summary-grid{display:grid;grid-template-columns:160px 1fr;gap:4px 8px;font-size:.8rem}
-.summary-k{color:#6B7C72}
+.summary-k{color:#617168}
 .summary-v{color:#1c3429;font-weight:600}
 .confirm-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--border)}
 
@@ -932,9 +932,9 @@ tbody tr:hover td{background:#f7fbf8}
 
 .student-profile-modal{max-height:94vh;display:flex;flex-direction:column}
 .student-profile-topline{display:flex;align-items:flex-start;gap:10px;padding:12px 16px;border-bottom:1px solid var(--border)}
-.student-profile-back{border:none;background:none;color:#6B7C72;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;margin-top:1px}
+.student-profile-back{border:none;background:none;color:#617168;font-size:1.05rem;line-height:1;cursor:pointer;padding:0;margin-top:1px}
 .student-profile-titleline{font-size:1.05rem;font-family:'DM Serif Display',serif;color:#243342;line-height:1.15}
-.student-profile-subline{font-size:.72rem;color:#6B7C72;margin-top:1px}
+.student-profile-subline{font-size:.72rem;color:#617168;margin-top:1px}
 .student-profile-body{padding:0 16px 16px;overflow:auto}
 .student-profile-section{background:#fff;border:1px solid var(--border);border-top:none;padding:14px 16px}
 /* Same heading treatment as .student-section h4 on the enrolment form, so
@@ -943,7 +943,7 @@ tbody tr:hover td{background:#f7fbf8}
 .student-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
 .student-profile-grid.metrics{grid-template-columns:repeat(3,1fr)}
 .student-profile-grid .full{grid-column:1 / -1}
-.student-profile-grid span{color:#6B7C72;font-size:.73rem}
+.student-profile-grid span{color:#617168;font-size:.73rem}
 .student-profile-grid b{display:block;color:#1a3328;font-size:.83rem;font-weight:600;margin-top:1px}
 .upload-subsection-title{font-size:.78rem;font-weight:700;color:#1d3c31;margin-bottom:10px;padding-bottom:6px;border-bottom:1px solid #e8f0eb;letter-spacing:.02em;text-transform:uppercase}
 .upload-error-msg{background:#FCECEC;border:1px solid #fca5a5;color:#b91c1c;border-radius:8px;padding:8px 10px;font-size:.74rem;font-weight:600;margin-bottom:8px}
@@ -956,7 +956,7 @@ tbody tr:hover td{background:#f7fbf8}
 .ha-label{display:block;font-size:.7rem;font-weight:700;color:#334a3f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
 .ha-input{width:100%;padding:7px 10px;border:1.5px solid #d1dbd5;border-radius:7px;font-size:.8rem;color:#1d3c31;background:#fff;box-sizing:border-box}
 .ha-input:focus{outline:none;border-color:#1F8A4C}
-.ha-input[readonly]{background:#f0f4f2;color:#6B7C72;cursor:default}
+.ha-input[readonly]{background:#f0f4f2;color:#617168;cursor:default}
 textarea.ha-input{font-family:inherit}
 .ha-check{accent-color:#1F8A4C;width:14px;height:14px;cursor:pointer}
 .ha-check-label{display:flex;align-items:center;gap:5px;font-size:.8rem;color:#1d3c31;cursor:pointer;user-select:none}
@@ -1076,7 +1076,7 @@ tbody tr:hover td{background:#f3fbf6}
 .dashboard-stat-card{display:flex;align-items:flex-start;gap:12px;padding:16px;border-left:none}
 .dashboard-stat-card b{font-family:'DM Serif Display',serif;font-size:1.55rem;line-height:1.1;color:#183a2b;display:block}
 .dashboard-stat-card span{font-size:.78rem;font-weight:700;color:#1d3c31;display:block;margin-top:2px}
-.dashboard-stat-card small{font-size:.7rem;color:#6B7C72}
+.dashboard-stat-card small{font-size:.7rem;color:#617168}
 .dsc-icon{width:42px;height:42px;border-radius:11px;display:grid;place-items:center;flex-shrink:0}
 .dsc-icon svg{width:19px;height:19px}
 .dsc-icon-total{background:var(--g100);color:var(--g700)}
@@ -1233,7 +1233,7 @@ tbody tr:hover td{background:#f3fbf6}
 .sheet2-readonly-note{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;margin-bottom:14px;border-radius:10px;background:var(--lg-mint,#E7F5EC);border:1px solid var(--lg-border-strong,#C7DCCE)}
 .sheet2-readonly-note svg{width:16px;height:16px;flex:0 0 auto;margin-top:1px;color:var(--lg-emerald-deep,#126B3A)}
 .sheet2-readonly-note strong{display:block;font-size:.82rem;color:var(--lg-ink,#1F2D25);margin-bottom:2px}
-.sheet2-readonly-note span{font-size:.78rem;line-height:1.45;color:var(--lg-ink-soft,#6B7C72)}
+.sheet2-readonly-note span{font-size:.78rem;line-height:1.45;color:var(--lg-ink-soft,#617168)}
 .sheet2-fieldset{border:none;padding:0;margin:0;min-width:0}
 .sheet2-fieldset[disabled] input,
 .sheet2-fieldset[disabled] textarea{background:#eef3f0;color:#3E5348;cursor:default}
@@ -1263,14 +1263,14 @@ tbody tr:hover td{background:#f3fbf6}
 .vitals-readonly-note{display:flex;gap:11px;align-items:flex-start;padding:11px 13px;margin-bottom:12px;border-radius:10px;background:var(--lg-mint,#E7F5EC);border:1px solid var(--lg-border-strong,#C7DCCE)}
 .vitals-readonly-note svg{width:15px;height:15px;flex:0 0 auto;margin-top:2px;color:var(--lg-emerald-deep,#126B3A)}
 .vitals-readonly-note strong{display:block;font-size:.8rem;color:var(--lg-ink,#1F2D25);margin-bottom:2px}
-.vitals-readonly-note span{font-size:.76rem;line-height:1.45;color:var(--lg-ink-soft,#6B7C72)}
+.vitals-readonly-note span{font-size:.76rem;line-height:1.45;color:var(--lg-ink-soft,#617168)}
 .vitals-readout{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .vitals-item{display:flex;flex-direction:column;gap:2px;padding:11px 13px;border:1px solid var(--lg-border,#DCE8E0);border-radius:10px;background:var(--lg-page,#F6F9F7)}
-.vitals-label{font-size:.7rem;font-weight:600;letter-spacing:.02em;color:var(--lg-ink-soft,#6B7C72)}
+.vitals-label{font-size:.7rem;font-weight:600;letter-spacing:.02em;color:var(--lg-ink-soft,#617168)}
 .vitals-value{font-size:1.15rem;font-weight:700;color:var(--lg-ink,#1F2D25);font-variant-numeric:tabular-nums lining-nums slashed-zero;line-height:1.15}
-.vitals-value.is-empty{color:var(--lg-ink-soft,#6B7C72);font-weight:600}
-.vitals-unit{font-size:.68rem;color:var(--lg-ink-soft,#6B7C72)}
-.vitals-attribution{margin-top:9px;font-size:.72rem;color:var(--lg-ink-soft,#6B7C72)}
+.vitals-value.is-empty{color:var(--lg-ink-soft,#617168);font-weight:600}
+.vitals-unit{font-size:.68rem;color:var(--lg-ink-soft,#617168)}
+.vitals-attribution{margin-top:9px;font-size:.72rem;color:var(--lg-ink-soft,#617168)}
 @media (max-width:640px){.vitals-readout{grid-template-columns:1fr}}
 
 /* ── Nutritional Health Status (student profile) ──
@@ -1279,12 +1279,12 @@ tbody tr:hover td{background:#f3fbf6}
    scrolling between two panels. A phase nobody measured prints an em dash. */
 .nhs-table{width:100%;border-collapse:collapse;font-size:.85rem}
 .nhs-table th,.nhs-table td{border:1px solid var(--lg-border,#DCE8E0);padding:9px 12px;text-align:left}
-.nhs-table thead th{background:var(--lg-rail,#F3F8F4);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--lg-ink-soft,#6B7C72)}
+.nhs-table thead th{background:var(--lg-rail,#F3F8F4);font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--lg-ink-soft,#617168)}
 .nhs-table thead th span{font-weight:400;text-transform:none;letter-spacing:0}
 .nhs-table tbody th{width:34%;font-weight:600;color:var(--lg-ink,#1F2D25);background:#fff}
 .nhs-table tbody td{font-variant-numeric:tabular-nums;color:var(--lg-ink,#1F2D25)}
 .nhs-table[hidden]{display:none}
-.nhs-empty{padding:14px 16px;background:var(--lg-page,#F6F9F7);border:1px dashed var(--lg-border,#DCE8E0);border-radius:10px;font-size:.84rem;color:var(--lg-ink-soft,#6B7C72)}
+.nhs-empty{padding:14px 16px;background:var(--lg-page,#F6F9F7);border:1px dashed var(--lg-border,#DCE8E0);border-radius:10px;font-size:.84rem;color:var(--lg-ink-soft,#617168)}
 .nhs-empty[hidden]{display:none}
 
 /* ── A note the clinic shared (student profile) ──
