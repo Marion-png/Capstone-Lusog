@@ -26,6 +26,11 @@ on:
   schedule:
     - cron: '*/5 * * * *'
   workflow_dispatch:
+  # A change to this file on main starts the chain at once, rather than
+  # waiting for GitHub to get round to the schedule.
+  push:
+    branches: [main]
+    paths: ['.github/workflows/uptime.yml']
 
 permissions:
   actions: write
