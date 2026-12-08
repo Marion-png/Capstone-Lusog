@@ -45,9 +45,9 @@ Under **Baseline**, a value is what was measured on 1 December 2026, unless it i
 
 | Sub-characteristic | ISO/IEC 25023 measure | Formula | How it is measured in LUSOG | Proposed target | Baseline |
 |---|---|---|---|---|---|
-| Functional completeness | FCp-1-G Functional coverage | X = 1 − A/B; A = specified functions missing, B = functions specified | B = the test cases in `docs/test-cases.md` (one per required function, by role). A = cases with no working function | 1.00 | — (run the test cases) |
+| Functional completeness | FCp-1-G Functional coverage | X = 1 − A/B; A = specified functions missing, B = functions specified | B = the test cases in `docs/test-cases.md` (one per required function, by role). A = cases with no working function. `php artisan quality:functional` | 1.00 | 8 Dec 2026: **143 / 143 = 1.00** (§3a) |
 | Functional correctness | FCr-1-G Functional correctness | X = 1 − A/B; A = functions giving an incorrect result, B = functions considered | (1) The automated suite: A = failing tests, B = tests. (2) The test cases above, executed by hand. (3) **The consent-form VLM**, two ways: the live review log (`quality:measure`) and the labelled set (`quality:vlm-benchmark`, §5) | (1) 1.00 (2) 1.00 (3) see §5 | (1) **2,428 / 2,428 = 1.00** (3) live: 11 / 11 values kept (1 form, too few to conclude) |
-| Functional appropriateness | FAp-1-G Functional appropriateness of usage objective | X = 1 − A/B; A = functions missing or incorrect for a user's objective, B = functions that objective needs | For each role, list the tasks its users must do (the role sections of `docs/test-cases.md`). In the task-based test, count the tasks a user could not finish without a workaround | ≥ 0.95 per role | — |
+| Functional appropriateness | FAp-1-G Functional appropriateness of usage objective | X = 1 − A/B; A = functions missing or incorrect for a user's objective, B = functions that objective needs | For each role, list the tasks its users must do (the role sections of `docs/test-cases.md`). In the task-based test, count the tasks a user could not finish without a workaround | ≥ 0.95 per role | 8 Dec 2026, automated: **1.00 for each of the 8 roles** (§3a); users: — |
 
 ### 2.2 Performance efficiency
 
@@ -57,7 +57,7 @@ Under **Baseline**, a value is what was measured on 1 December 2026, unless it i
 | | PTb-2-G Response time adequacy | X = A / B; A = mean response time, B = target response time (≤ 1 is adequate) | Mean from the probe ÷ the target | ≤ 1.0 | Sign-in 0.38; dashboard 1.08, Health Records 1.48, consultation log 1.17, medicine inventory 0.95 |
 | | — p95 response time (supplementary) | 95th percentile of the same samples | `quality:probe` | ≤ 3,000 ms | Sign-in 744; dashboard 1,854, Health Records 2,283, consultation log 2,165, medicine inventory 1,721 ms. **Met on 5 of 5** |
 | | PTb-3-G Mean turnaround time | X = Σ(completion time) / n, for jobs that take long | Time from *Read the answer from the photo* to the reading on screen; time to generate each export (SF8, SBFP forms, MLAT). Use a stopwatch or the browser's Network tab, n ≥ 10 each | Photo reading ≤ 60 s; export ≤ 10 s | — |
-| | PTb-5-G Mean throughput | X = completed requests / time | `quality:probe` with `--concurrency` | ≥ 5 req/s at 10 users | Sign-in page: 7.0 req/s at 10 users, 20.8 at 40. Nurse dashboard: **3.1 req/s at 10 users** (not met), 5.0 at 20, 5.6 at 40 |
+| | PTb-5-G Mean throughput | X = completed requests / time | `quality:probe` with `--concurrency` | ≥ 5 req/s at 10 users | 8 Dec 2026, after the deploy: sign-in page **25.1 req/s at 10 users**, 75.1 at 40 (§3a); signed-in pages: re-measure. 1 Dec: sign-in page 7.0 req/s at 10 users, 20.8 at 40. Nurse dashboard: **3.1 req/s at 10 users** (not met), 5.0 at 20, 5.6 at 40 |
 | | — Database round trips per page (supplementary) | Queries per page, fixed whatever the list length | `DashboardQueryBudgetTest` (16 tests), `AdviserDashboardQueryBudgetTest` (4) | All within budget | **20 / 20 pass** |
 | Resource utilization | PRu-1-G Mean processor utilization | X = Σ(CPU used) / (CPU available × n samples) | Railway metrics for `lusog-web`, over the evaluation period and during the load test | ≤ 0.70 at peak | 7 days: mean **0.00003 of 8 vCPU** (idle) |
 | | PRu-2-G Mean memory utilization | X = Σ(memory used) / (memory available × n) | Railway metrics | ≤ 0.70 at peak | 7 days: mean **0.116 GB**, max 0.194 GB of 8 GB (**0.014 / 0.024**) |
@@ -143,7 +143,7 @@ The survey stays the main instrument here, because these sub-characteristics are
 | Sub-characteristic | ISO/IEC 25023 measure | Formula | How it is measured in LUSOG | Proposed target | Baseline |
 |---|---|---|---|---|---|
 | Adaptability | PAd-1-G Hardware environmental adaptability | X = A / B; A = device classes on which the test cases pass, B = device classes required | Desktop (1366 px), tablet (768 px), phone (360 px) | 1.00 | — |
-| | PAd-2-G System software environmental adaptability | X = A / B; A = browsers / OS on which the test cases pass, B = those required | Chrome, Edge, Firefox (Windows); Chrome (Android); Safari (iOS) | 1.00 | — |
+| | PAd-2-G System software environmental adaptability | X = A / B; A = browsers / OS on which the test cases pass, B = those required | Chrome, Edge, Firefox (Windows); Chrome (Android); Safari (iOS). `scripts/quality/browser-engines-check.cjs` | 1.00 | 8 Dec 2026: **5 / 5** browser engines, 13 pages each (§3a); real phones: — |
 | | PAd-3-S Operational environment adaptability | X = A / B; A = schools the system runs at with no code change, B = schools | Two schools (Sta. Ana NHS, Davao City NHS) run on the same code and defaults; `DavaoCityNationalHighSchoolTest`, `SchoolSeparationCrawlTest` | 1.00 | **2 / 2** |
 | Installability | PIn-1-G Installation time efficiency | X = A / B; A = actual time to install, B = expected time | (1) Deployment: Railway build-to-live time. (2) A new developer machine: time to follow the setup in `CLAUDE.md` from a clean checkout | ≤ 1.0 (expected: 5 min deploy, 30 min setup) | (1) Latest deploy **48 s** |
 | | PIn-2-G Ease of installation | X = A / B; A = installations that succeeded without help, B = attempted | Team members set up from the written steps alone | 1.00 | — |
@@ -197,6 +197,48 @@ The public page barely slowed between 1 and 40 users. A signed-in page reads the
 
 Measured from a developer's computer in the Philippines against the Railway service in `asia-southeast1` (Singapore). Response times include that network distance, which is what a school user also experiences. Repeat the probe from a school's own connection for the final figures.
 
+## 3a. Update, 8 December 2026: the measures that were Pending or Partly met
+
+What changed for each measure the panel's response marked **Pending** or **Partly**. Every figure can be reproduced with the command named beside it.
+
+| Measure | Was | Now | Evidence |
+|---|---|---|---|
+| FCp-1-G Functional coverage | Pending | **143 / 143 = 1.00** | `docs/test-cases.md` brought up to the system as it is: 143 cases over the 8 roles and the shared flows (Clinic Teacher, School Admin and Super Admin added; the retired Nutrition Coordinator and deworming request taken out). Each case names the automated tests that prove it (`tests/functional-cases.php`); `TestCaseCatalogueTest` fails if a case names none or names one that does not exist. `php artisan quality:functional` scores them from a full run: 2,477 tests, 0 failures |
+| FAp-1-G Functional appropriateness | Pending | **1.00 for each of the 8 roles** (automated) | The same run, per role (table below). The users' reading comes from the task-based test (last row) |
+| UEp-1-G Avoidance of user operation error | Pending | **746 / 746 = 1.00** | `UserErrorProtectionTest` signs in as each of the 8 roles, opens every page the role may open, and sends every input of every form on it (129 forms, filters included) each mistake a user can make: nothing, a list where one value belongs, 10,000 characters, markup and quotes, the wrong kind of value, an option not offered, a script for a photo. The first runs found 48 inputs that answered with a server error (45 on the School Nurse's pages, 3 on the adviser's enrolment form), every one from a list sent where one value belongs: the page filters, the medicine form, the nurse's examination date and the adviser's grade, section and birth date. All are now refused or ignored. Run it with `php artisan test --group=quality` (about 10 minutes); `MalformedInputTest` keeps the fixed inputs in the default suite |
+| CCo-1-G Co-existence | Pending | **4 / 4 = 1.00** (automated) | B = what staff run beside LUSOG: other sites in the same browser (LIS, DepEd mail), spreadsheet programs opening its exports, PDF readers, and other users of the school's connection. `CoexistenceTest`: the session cookie is host-only, HttpOnly and SameSite=Lax, so no other site reads it; no page frames or is framed by another site or posts to one, and none relaxes the same-origin rule; the live refresh asks for a stamp under 200 bytes every 20 s. Each export is served with its file type and extension (`SbfpFormDownloadTest`, `MlatExportTest`, `SchoolHeadReportExportTest`). By hand: open each export in Excel, LibreOffice and Google Sheets (CIn-1-G (2)) |
+| PAd-2-G System software adaptability | Partly (2 / 5: Chrome, Edge) | **5 / 5 = 1.00** (browser engines) | `scripts/quality/browser-engines-check.cjs` (Playwright) opens 13 pages (the 4 public pages and 9 role pages, on Sta. Ana's records) in each browser and checks the status, JavaScript errors, sideways scrolling, and any text, picture or control cut off at the right edge or pushed past it. The first run failed both phones: on the clinic and adviser pages the top bar did not fit a phone's width, so the clock (and on the adviser's pages the bell and profile) ran off the screen. The bar now takes a second line on a phone, and the second run passed every page in every browser. Chrome and Edge are the installed browsers; Firefox is Playwright's Gecko build; Android Chrome is Chrome emulating a Pixel 7; iOS Safari is Playwright's WebKit emulating an iPhone 14. The last three are the browsers' **engines**, not the phones: confirm on one real Android phone and one iPhone before the final defense |
+| RAv-1-G System availability, RAv-2-G Mean down time | Pending (window ends 1 Jan 2027) | **Interim 15 / 15 checks = 1.00, 0 outages** (2–8 Dec). Final figure on **7 January 2027** | GitHub ran the first version's `*/5` schedule only 15 times in six days, too few to measure. Since 8 December 11:26 UTC each check queues the next one itself, so the site is checked every 5 minutes (288 checks a day), with the schedule as a fallback (`.github/workflows/uptime.yml`, §4.3). Thirty days of checks: `php artisan quality:uptime --since=2026-12-08 --until=2027-01-07` |
+| PTb-1-G, PTb-5-G, PCa-2-G Time behaviour, throughput, capacity | No / Partly | **Sign-in page: met at every load, 0 failures.** Signed-in pages: re-measure with the measuring account | Profiling the slow signed-in pages found the cost was the session, not the queries: every signed-in request read and rewrote about 2 MB of encrypted session (the school's whole decrypted roster) and rebuilt the roster from the database. The session now keeps the roster as references (about 21 KB) and the roster is rebuilt only when a record changes (`RosterCache`, `SessionRosterByReferenceTest`). Deployed 8 December; the sign-in page after it is in the table below. Run §4.2 signed in at 1, 10, 20 and 40 users for the signed-in figures |
+| Operability, learnability, recognizability (task-based test) | Pending | **Instrument ready; needs the users** | `docs/usability-test.md`: participants, the tasks per role (each a test case), the results sheet (`docs/usability/results.example.csv`) and `php artisan quality:usability <sheet>`, which scores completion rate, user-based FAp-1-G, time on task, errors, first-click success and the learning curve. It needs ≥ 5 users per role: one session per school |
+| VLM accuracy on the labelled set | Pending | **Needs the 30 filled forms** | `quality:vlm-benchmark` and the answer-key template are ready (§5). The forms must be filled by hand for invented learners and photographed; at 10 forms a day (the reader's quota), the set reads in 3 days |
+
+**Functional suitability by role** (`php artisan quality:functional`, 8 December 2026, from a full run of 2,477 tests):
+
+| Role (FAp-1-G) | Cases (B) | Working | Missing or failing (A) | X = 1 − A/B |
+|---|---|---|---|---|
+| School Nurse | 25 | 25 | 0 | 1.00 |
+| Clinic Staff | 11 | 11 | 0 | 1.00 |
+| Class Adviser | 22 | 22 | 0 | 1.00 |
+| School Head | 15 | 15 | 0 | 1.00 |
+| Feeding Coordinator | 21 | 21 | 0 | 1.00 |
+| Clinic Teacher | 12 | 12 | 0 | 1.00 |
+| Super Admin | 12 | 12 | 0 | 1.00 |
+| School Admin | 12 | 12 | 0 | 1.00 |
+| Cross-role and public | 13 | 13 | 0 | 1.00 |
+| **All cases (FCp-1-G)** | **143** | **143** | **0** | **1.00** |
+
+**Sign-in page after the 8 December deploy** (`quality:probe`, `storage/app/quality/probe-2026-12-08-c*.json`), against 1 December:
+
+| Users at once | Requests | Failed | Mean ms (1 Dec) | p95 ms (1 Dec) | Throughput req/s (1 Dec) |
+|---|---|---|---|---|---|
+| 1 | 30 | 0 | **289** (381) | **320** (744) | 3.5 (2.6) |
+| 10 | 100 | 0 | **324** (591) | **418** (1,472) | **25.1** (7.0) |
+| 20 | 200 | 0 | **342** (596) | **393** (1,652) | **47.9** (8.8) |
+| 40 | 400 | 0 | **409** (576) | **492** (1,371) | **75.1** (20.8) |
+
+**Database restored, 8 December 2026.** That afternoon a test run reached the Railway database and dropped its tables; it was restored from the volume backup of 6 November 2026, so changes made between 6 November and 8 December are lost and the figures in §2 that were read from the database on 1 December describe it before the restore. After the restore (`quality:measure`, `storage/app/quality/measure-2026-12-08.json`): audit trail 5,836 / 5,836 sealed entries unaltered, 0 altered; personal data 0 values in plaintext (the 52 audit details under an earlier key, see SCo-2-G, are unchanged); 43 / 43 accounts bcrypt. The database had no backup schedule and no point-in-time recovery (RRe-2-S); tests can no longer reach it (`Tests\TestCase`, `phpunit.xml`).
+
 ---
 
 ## 4. Running the measurements
@@ -238,7 +280,7 @@ php artisan quality:probe https://sigla-web.up.railway.app \
 
 GitHub ran the first version's `*/5` schedule only 15 times from 2 to 8 December. So each run now queues the next one itself and waits out its five minutes, and the schedule stays as a fallback that restarts the chain if it ever breaks.
 
-1. Push the workflow to `main`. Start the chain from the repository's Actions tab (Uptime → Run workflow), or wait for the next scheduled run.
+1. Push the workflow to `main`: a change to it starts the chain at once (it did on 8 December 2026, 11:26 UTC). If the chain ever stops, start it from the repository's Actions tab (Uptime → Run workflow), or the next scheduled run restarts it.
 2. Let it run for at least 30 days.
 3. Count the checks:
 
