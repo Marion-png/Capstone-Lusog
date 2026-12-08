@@ -20,7 +20,8 @@
         ->implode('');
 @endphp
 @include('partials.lusog-skin')
-<aside class="sidebar">
+@include('partials.rail-drawer')
+<aside class="sidebar" data-rail>
     <div class="sb-grid"></div>
     <div class="sb-logo">
         <img src="{{ asset('images/sigla-logo.png') }}" alt="SIGLA" class="sb-logo-full">

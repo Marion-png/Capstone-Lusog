@@ -27,7 +27,8 @@
         : route('dashboard.system-admin').'#'.$anchor;
 @endphp
 @include('partials.lusog-skin')
-<aside class="asb-sidebar">
+@include('partials.rail-drawer')
+<aside class="asb-sidebar" data-rail>
     <div class="asb-logo">
         <img src="{{ asset('images/sigla-logo.png') }}" alt="SIGLA" class="asb-logo-full">
     </div>

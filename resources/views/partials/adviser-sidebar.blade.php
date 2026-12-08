@@ -14,7 +14,8 @@
         : 0;
 @endphp
 @include('partials.lusog-skin')
-<aside class="asb-sidebar">
+@include('partials.rail-drawer')
+<aside class="asb-sidebar" data-rail>
     <div class="asb-logo">
         {{-- The full SIGLA mark, same as the School Nurse rail, so every role
              opens on the same lockup. --}}

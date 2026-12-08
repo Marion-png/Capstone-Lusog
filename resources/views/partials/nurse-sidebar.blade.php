@@ -78,7 +78,8 @@
 </style>
 
 @include('partials.lusog-skin')
-<aside class="nsb">
+@include('partials.rail-drawer')
+<aside class="nsb" data-rail>
     <div class="nsb-brand">
         <img src="{{ asset('images/sigla-logo.png') }}" alt="SIGLA" class="nsb-logo">
     </div>

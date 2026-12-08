@@ -127,6 +127,7 @@ Blade + Tailwind CSS 4, inline Alpine.js in places, Vite (`npm run build`). No L
 - **Nothing in the app is underlined**, except the DepEd form facsimiles.
 - **Every `@media print` block must reopen the app shell** (`html, body`, `.main`, `.content` to `height: auto; overflow: visible`), or it prints one screenful.
 - School Nurse pages must include `partials/nurse-page-transition`, or they render blank.
+- **Below 900 px every rail is a drawer** behind a menu button in the top bar (`partials/rail-drawer`). Every rail partial includes it just before its `<aside … data-rail>`; a new rail must do the same (`RailDrawerTest`). It finds the rail by `data-rail`, never by class.
 - A changed logo or image gets a **new file name** (Caddy caches `/images/*` for a week).
 - **A school's seal is its own:** `resources/school-logos/<slug of the school's name>.png` — **never under `public/`**. Pages draw it from the `school-seal` route, which serves only the signed-in school's seal (another school's address is a 404); workbooks and the PDF read the file through `SchoolLetterhead::sealFiles()`. A school without one prints the placeholder, never another school's seal. `SchoolSealSeparationTest` guards it.
 
