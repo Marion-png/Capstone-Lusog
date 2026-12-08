@@ -254,6 +254,15 @@ class MedicineInventoryController extends Controller
             return $redirect;
         }
 
+        // Each of these is read before the full validation below, so each is
+        // first made sure to be one piece of text.
+        $request->validate([
+            'catalogue_name' => ['nullable', 'string', 'max:255'],
+            'custom_name' => ['nullable', 'string', 'max:255'],
+            'item_type' => ['nullable', 'string', 'max:20'],
+            'generic_name' => ['nullable', 'string', 'max:255'],
+        ]);
+
         // The name comes from the DepEd catalogue, or is typed as an
         // explicit off-list entry with a reason — see App\Support\MedicineCatalogue.
         $resolved = MedicineCatalogue::resolve(

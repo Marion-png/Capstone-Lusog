@@ -231,6 +231,23 @@ class HealthConsentFormTest extends TestCase
             ->assertSee('Dela Cruz, Juan R');
     }
 
+    /** A link nobody was sent opens nothing and names nobody. */
+    #[Test]
+    public function an_unknown_consent_link_is_not_found_and_names_nobody(): void
+    {
+        $this->sendToParent($this->createDraft());
+
+        $this->get(route('consent-forms.parent', 'not-a-real-token'))
+            ->assertNotFound()
+            ->assertDontSee('Dela Cruz')
+            ->assertDontSee('SULAT-PAHIBALO');
+
+        $this->post(route('consent-forms.parent-submit', 'not-a-real-token'), [
+            'consent_choice' => 'all',
+            'signature' => self::SIGNATURE,
+        ])->assertNotFound();
+    }
+
     #[Test]
     public function parent_submission_requires_consent_choice_and_signature(): void
     {

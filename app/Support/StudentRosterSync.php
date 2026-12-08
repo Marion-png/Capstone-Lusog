@@ -37,27 +37,17 @@ class StudentRosterSync
             }
         }
 
+        // Built from this year's records — or read back, unchanged since it was
+        // last built, from RosterCache. A learner who has left their section
+        // this school year (closed out as promoted or retained, or archived)
+        // is in `left`: in no section's roster any more. Their record stays
+        // exactly where it is; the Archived lists are how it is reached now.
+        $roster = RosterCache::get((int) $institutionId);
+        $left = $roster['left'];
+
         $records = $existing;
-        $seen = [];
-        $left = [];
-        foreach (StudentHealthRecord::currentYearForInstitution($institutionId) as $record) {
-            $lrn = (string) $record->student_id;
-            if ($lrn === '' || isset($seen[$lrn])) {
-                continue;
-            }
-            $seen[$lrn] = true;
-
-            // A learner who has left their section this school year — closed
-            // out as promoted or retained, or archived — is in no section's
-            // roster any more. Their record stays exactly where it is; the
-            // Archived lists are how it is reached now.
-            if (! LearnerPlacement::isOpen($record)) {
-                $left[$lrn] = true;
-
-                continue;
-            }
-
-            $row = self::buildSessionRow($record, $lrn);
+        foreach ($roster['rows'] as $lrn => $row) {
+            $lrn = (string) $lrn;
 
             // The database is the source of truth, so a row already in the
             // session is refreshed from it: an adviser correcting a learner's
@@ -119,13 +109,18 @@ class StudentRosterSync
 
         $rows = [];
         foreach ($latest as $lrn => $record) {
-            $rows[] = self::buildSessionRow($record, (string) $lrn);
+            $rows[] = self::rowFor($record, (string) $lrn);
         }
 
         return $rows;
     }
 
-    private static function buildSessionRow(StudentHealthRecord $record, string $lrn): array
+    /**
+     * One learner's session-roster row, built from their record.
+     *
+     * @return array<string, mixed>
+     */
+    public static function rowFor(StudentHealthRecord $record, string $lrn): array
     {
         // Records saved with the full adviser entry restore every field
         // (birth date, guardian, address, contact, gender, ...).

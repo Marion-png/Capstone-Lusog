@@ -217,6 +217,18 @@ class FeedingProgramPageTest extends TestCase
     }
 
     #[Test]
+    public function the_nurses_page_offers_no_way_to_record_enrol_or_remove(): void
+    {
+        $this->makeStudent();
+
+        $html = (string) $this->page()->assertOk()->getContent();
+
+        $this->assertStringNotContainsString('/dashboard/feedingcor-program/', $html);
+        $this->assertStringNotContainsString('/dashboard/feedingcor-at-risk/', $html);
+        $this->assertStringNotContainsString('data-record-open', $html);
+    }
+
+    #[Test]
     public function the_page_offers_a_printable_report(): void
     {
         $this->makeStudent();

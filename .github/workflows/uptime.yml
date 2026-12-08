@@ -6,10 +6,20 @@
 # that succeeds is a check the site passed; a run that fails is a check it
 # failed. `php artisan quality:uptime` counts them.
 #
-# GitHub runs scheduled workflows on a best-effort basis: a check can start a
-# few minutes late or, under load, not at all. A missing check is not counted
-# either way. GitHub also pauses schedules in a repository with no commits for
-# 60 days.
+# Why a chain and not just a schedule: GitHub runs a '*/5' schedule on a
+# best-effort basis, and from 2 to 8 December 2026 it ran this one only 15
+# times in six days (2-3 a day, not 288), far too few to measure availability.
+# So each run starts the next one itself: it checks the site, queues the next
+# run (a workflow_dispatch, which the run's own token may trigger), and waits
+# out the rest of its five minutes. The concurrency group lets only one run
+# go at a time, so the queued run starts as this one ends. The schedule stays
+# as a fallback: if the chain ever breaks, the next scheduled run restarts it,
+# and a scheduled run that finds the chain already going simply waits its turn
+# (a pending run that a newer one replaces is cancelled, and a cancelled run
+# is not counted either way).
+#
+# GitHub also pauses schedules in a repository with no commits for 60 days;
+# the chain does not depend on the schedule while it runs.
 name: Uptime
 
 on:
@@ -17,7 +27,8 @@ on:
     - cron: '*/5 * * * *'
   workflow_dispatch:
 
-permissions: {}
+permissions:
+  actions: write
 
 concurrency:
   group: uptime
@@ -26,10 +37,32 @@ concurrency:
 jobs:
   up:
     runs-on: ubuntu-latest
-    timeout-minutes: 2
+    timeout-minutes: 8
     steps:
+      - name: Queue the next check
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          curl -s -o /dev/null -w 'dispatch HTTP %{http_code}\n' -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H 'Accept: application/vnd.github+json' \
+            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/uptime.yml/dispatches" \
+            -d '{"ref":"${{ github.ref_name }}"}'
+
       - name: GET /up
         run: |
           code=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://sigla-web.up.railway.app/up || echo 000)
-          echo "HTTP $code"
+          echo "HTTP $code at $(date -u +%FT%TZ)"
           test "$code" = "200"
+
+      - name: Wait for the next five minutes
+        if: always()
+        run: |
+          # Sleep until about 20 s before the next 5-minute mark, so the queued
+          # run starts close to it. Never less than a minute.
+          now=$(date -u +%s)
+          wait=$(( 300 - now % 300 - 20 ))
+          if [ "$wait" -lt 60 ]; then wait=$(( wait + 300 )); fi
+          echo "sleeping ${wait}s"
+          sleep "$wait"

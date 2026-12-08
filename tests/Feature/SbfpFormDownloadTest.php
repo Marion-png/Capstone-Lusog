@@ -425,4 +425,32 @@ class SbfpFormDownloadTest extends TestCase
         $this->assertStringContainsString('Background and Rationale', $html);
         $this->assertStringContainsString('Principal II', $html);
     }
+
+    /**
+     * Generate Interpretation drafts a section from the recorded figures only
+     * where the coordinator has written nothing: each section carries its
+     * draft on the element, never as its value, and the button passes over a
+     * section that already has text.
+     */
+    #[Test]
+    public function the_narrative_drafts_only_the_sections_left_empty(): void
+    {
+        $this->learner('Bituin, Tala', 'Grade 7 / MAAYOS');
+
+        $html = (string) $this->withSession($this->readerSession())
+            ->get('/dashboard/feedingcor-sbfp-forms')
+            ->assertOk()
+            ->getContent();
+
+        foreach (array_keys(NarrativeReportPdf::SECTIONS) as $key) {
+            $this->assertMatchesRegularExpression(
+                '/<textarea[^>]*data-field="narr_'.$key.'"\s+data-derived="[^"]+"[^>]*><\/textarea>/',
+                $html,
+                "The {$key} section carries no draft, or carries it as its value."
+            );
+        }
+
+        $this->assertStringContainsString('id="generateNarrativeBtn"', $html);
+        $this->assertStringContainsString("if (derived === '' || String(area.value || '').trim() !== '') {", $html);
+    }
 }

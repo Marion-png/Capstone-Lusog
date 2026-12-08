@@ -53,6 +53,14 @@ return [
             'lock_path' => storage_path('framework/cache/data'),
         ],
 
+        // The built, encrypted roster (App\Support\RosterCache). Always on the
+        // server's own disk, never the shared database's cache table.
+        'roster' => [
+            'driver' => 'file',
+            'path' => storage_path('framework/cache/roster'),
+            'lock_path' => storage_path('framework/cache/roster'),
+        ],
+
         'memcached' => [
             'driver' => 'memcached',
             'persistent_id' => env('MEMCACHED_PERSISTENT_ID'),

@@ -44,6 +44,12 @@ class RequestMemo
         return $memo->values[$key];
     }
 
+    /** Whether a value is already remembered under $key in this request. */
+    public static function has(string $key): bool
+    {
+        return array_key_exists($key, app(self::class)->values);
+    }
+
     public static function flush(): void
     {
         app(self::class)->values = [];

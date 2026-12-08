@@ -106,3 +106,9 @@
 	.sidebar { display: none; }
 	.sidebar ~ .main { margin-left: 0; }
 }
+
+/* On a phone a long school name wraps inside the chip instead of running
+   past the screen's edge (the bar itself wraps: lusog-theme.css). */
+@media (max-width: 620px) {
+	.topbar-chip { white-space: normal; min-width: 0; }
+}

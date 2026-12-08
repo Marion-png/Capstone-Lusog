@@ -359,7 +359,8 @@ class NurseController extends Controller
             ];
         }
 
-        $examDateInput = (string) $request->input('date_of_examination', '');
+        $examDateInput = $request->input('date_of_examination', '');
+        $examDateInput = is_string($examDateInput) ? $examDateInput : '';
         $examDate = SchoolClock::today();
         if ($examDateInput !== '') {
             try {

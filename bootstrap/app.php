@@ -3,6 +3,7 @@
 use App\Http\Middleware\AuditSensitiveAccess;
 use App\Http\Middleware\EnsureActiveSession;
 use App\Http\Middleware\FreshRequestState;
+use App\Http\Middleware\IgnoreMalformedQuery;
 use App\Http\Middleware\InstitutionScope;
 use App\Http\Middleware\RestrictSchoolHeadWrites;
 use App\Http\Middleware\SecurityHeaders;
@@ -23,6 +24,9 @@ return Application::configure(basePath: dirname(__DIR__))
         // First in, so nothing downstream reads a cache left over from the
         // previous request.
         $middleware->prepend(FreshRequestState::class);
+        // A page filter given a list where one value belongs is ignored, not
+        // fatal (ISO/IEC 25023 UEp-1-G, UserErrorProtectionTest).
+        $middleware->append(IgnoreMalformedQuery::class);
         // Railway terminates TLS at its edge and forwards plain HTTP; trusting
         // its X-Forwarded-* headers is what makes asset() and route() emit
         // https:// rather than mixed-content http:// links.

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Session\RosterSessionManager;
 use App\Support\RequestMemo;
 use App\Support\SchemaCache;
 use Illuminate\Support\ServiceProvider;
@@ -18,6 +19,10 @@ class AppServiceProvider extends ServiceProvider
         // binding is discarded at the end of each request and each queue job.
         $this->app->scoped(SchemaCache::class);
         $this->app->scoped(RequestMemo::class);
+
+        // The session roster is stored by reference, not copied into every
+        // saved session (App\Support\SessionRoster).
+        $this->app->singleton('session', fn ($app) => new RosterSessionManager($app));
     }
 
     /**

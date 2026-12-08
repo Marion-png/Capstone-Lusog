@@ -612,6 +612,10 @@ td strong { color: var(--lg-ink); font-weight: 600; }
 	.page-title { font-size: 1.6rem; }
 }
 @media (max-width: 620px) {
+	/* A phone cannot hold the trail, the school and the clock on one line:
+	   the bar takes a second line rather than pushing the clock off screen
+	   and sliding the school over the trail. */
+	.topbar { height: auto; min-height: var(--lg-topbar-h); flex-wrap: wrap; row-gap: 8px; padding: 10px 18px; }
 	.kpi-grid, .kpi-grid.cols-3, .kpi-grid.cols-2, .kpi-grid.cols-5 { grid-template-columns: 1fr; }
 	.toolbar { align-items: stretch; flex-direction: column; }
 	.toolbar .spacer { margin-left: 0; }

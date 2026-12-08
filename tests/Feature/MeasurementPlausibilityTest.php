@@ -69,6 +69,17 @@ class MeasurementPlausibilityTest extends TestCase
             ], $overrides));
     }
 
+    /** A card missing what identifies or measures the learner is refused whole. */
+    #[Test]
+    public function a_card_without_its_lrn_or_weight_is_refused_and_saves_nothing(): void
+    {
+        $this->enrol(['lrn' => '', 'weight_kg' => ''])
+            ->assertRedirect(route('dashboard.class-adviser'))
+            ->assertSessionHasErrors(['lrn', 'weight_kg']);
+
+        $this->assertSame(0, StudentHealthRecord::count());
+    }
+
     #[Test]
     public function the_testers_impossible_reading_is_refused(): void
     {

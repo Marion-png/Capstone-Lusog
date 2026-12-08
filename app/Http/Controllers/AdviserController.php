@@ -1188,7 +1188,8 @@ class AdviserController extends Controller
             }
         }
 
-        $birthDate = trim((string) ($input['birth_date'] ?? ''));
+        // A value that is not text (a list) is left for the rules to refuse.
+        $birthDate = is_string($input['birth_date'] ?? null) ? trim($input['birth_date']) : '';
         if ($birthDate !== '') {
             try {
                 $parsed = Carbon::createFromFormat('Y-m-d', $birthDate);
@@ -1220,8 +1221,10 @@ class AdviserController extends Controller
             $input['height_cm'] = round(((float) $input['height_cm']) * 100, 2);
         }
 
-        $input['grade_level'] = trim((string) ($input['grade_level'] ?? '')) ?: (string) session('assigned_grade_level', '');
-        $input['section'] = trim((string) ($input['section'] ?? '')) ?: (string) session('assigned_section', '');
+        // The class is the adviser's own whatever is posted (applyAssignedClass),
+        // so anything but text here falls back to it as a blank does.
+        $input['grade_level'] = (is_string($input['grade_level'] ?? null) ? trim($input['grade_level']) : '') ?: (string) session('assigned_grade_level', '');
+        $input['section'] = (is_string($input['section'] ?? null) ? trim($input['section']) : '') ?: (string) session('assigned_section', '');
 
         return $input;
     }

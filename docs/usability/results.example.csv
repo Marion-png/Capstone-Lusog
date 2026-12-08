@@ -1,0 +1,6 @@
+participant,role,case,attempt,outcome,seconds,errors,first_click
+P01,school_nurse,SN-09,1,completed,24,0,yes
+P01,school_nurse,SN-11,1,completed,95,1,yes
+P01,school_nurse,SN-14,1,assisted,140,2,no
+P01,school_nurse,SN-15,1,completed,180,0,yes
+P01,school_nurse,SN-09,2,completed,12,0,yes

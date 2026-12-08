@@ -134,19 +134,21 @@ class ClinicDashboard
      */
     private static function consultationFilters(?int $institutionId, Collection $consultations): array
     {
+        // Each learner's name, section and sex, read off the roster the topbar
+        // search has already read (RosterCache) rather than decrypted again.
         $roster = $institutionId && SchemaCache::hasTable('student_health_records')
-            ? StudentHealthRecord::rosterFor($institutionId)
+            ? collect(RosterCache::get($institutionId)['learners'])
             : collect();
 
         $learners = $roster
-            ->map(function (StudentHealthRecord $record): array {
-                [$grade, $section] = FeedingBeneficiarySummary::splitSection((string) $record->section);
+            ->map(function (array $learner): array {
+                [$grade, $section] = FeedingBeneficiarySummary::splitSection($learner['section']);
 
                 return [
-                    'tokens' => self::nameTokens((string) $record->student_name),
+                    'tokens' => self::nameTokens($learner['name']),
                     'grade' => $grade === 'Unassigned' ? '' : $grade,
                     'section' => $section === 'Unassigned' ? '' : $section,
-                    'sex' => FeedingBeneficiarySummary::sexOf($record),
+                    'sex' => $learner['sex'],
                 ];
             })
             ->filter(fn (array $learner): bool => $learner['tokens'] !== [])

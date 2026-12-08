@@ -153,6 +153,16 @@ class ClinicStaffWorkspaceTest extends TestCase
         }
     }
 
+    /** The nurse's Feeding Program page, typed into the address bar, does not open for Clinic Staff. */
+    #[Test]
+    public function the_nurses_feeding_program_page_is_refused_to_clinic_staff(): void
+    {
+        $this->withSession($this->sessionFor('clinic_staff'))
+            ->get(route('dashboard.school-nurse.feeding-program'))
+            ->assertRedirect(route('login'))
+            ->assertSessionHas('error', 'Only the School Nurse and the Clinic Teacher can open this report.');
+    }
+
     /** The dashboard's figures come from the database, not from fixtures. */
     #[Test]
     public function the_headline_figures_are_no_longer_hardcoded(): void

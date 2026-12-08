@@ -28,6 +28,8 @@ php artisan quality:measure   # read-only against Railway: VLM correctness, encr
 php artisan quality:probe <url> --runs=30 --concurrency=10   # response time / throughput of a running site
 php artisan quality:uptime    # availability, from .github/workflows/uptime.yml's checks
 php artisan quality:vlm-benchmark <folder>   # consent reader vs an answer key (spends Gemini quota; invented learners only)
+php artisan quality:functional  # FCp-1-G / FAp-1-G: runs the tests each docs/test-cases.md case names (tests/functional-cases.php)
+php artisan test --group=quality   # UEp-1-G crawl: every input of every role, ~10 min; left out of the default suite
 
 # Database — pending migrations only; safe against the shared database.
 php artisan migrate
@@ -71,7 +73,7 @@ Roles are strings in `session('active_role')`:
 
 ### Student roster persistence (invariant)
 
-The database is the source of truth; `session('school_health_card_records')` is a working copy. `AdviserController::store` persists the full entry into the encrypted `student_health_records.student_details`. `StudentRosterSync::syncToSession()` rebuilds the session roster from the DB — any new page reading `school_health_card_records` must call it first. Never store a new student field in the session only. `AdviserRosterPersistenceTest` guards it.
+The database is the source of truth; `session('school_health_card_records')` is a working copy. `AdviserController::store` persists the full entry into the encrypted `student_health_records.student_details`. `StudentRosterSync::syncToSession()` rebuilds the session roster from the DB — any new page reading `school_health_card_records` must call it first. Never store a new student field in the session only. `AdviserRosterPersistenceTest` guards it. The session keeps unchanged rows as LRN references, rebuilt through `App\Support\RosterCache` (`App\Session\StoresRosterByReference`, `SessionRosterByReferenceTest`); code reads the key as before.
 
 ### Encryption at rest (invariant)
 
@@ -134,7 +136,7 @@ Sta. Ana and Davao City NHS (`Institution::REGISTRATION_SCHOOLS`) run the same p
 
 ### Test setup
 
-PHPUnit on in-memory SQLite (`phpunit.xml` blanks `DB_URL`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`), so tests never reach Railway or a provider. `tests/TestCase.php` calls `Http::preventStrayRequests()`. Tests use `RefreshDatabase`; set the session with `$this->withSession([...])` (there is no Auth facade).
+PHPUnit on in-memory SQLite (`phpunit.xml` blanks `DB_URL`, `GEMINI_API_KEY`, `ANTHROPIC_API_KEY`), so tests never reach Railway or a provider. **Never start PHPUnit from inside a PHP process that has loaded `.env`** (an artisan command's `Process`): the child inherits `DB_URL`, and `RefreshDatabase` drops every table on Railway — it did on 2026-12-08, restored from the 6 Nov backup. `phpunit.xml` forces the test database through `<server>` and `<env force>`, and `Tests\TestCase::createApplication()` stops any run whose database is not in-memory SQLite; keep both. `tests/TestCase.php` calls `Http::preventStrayRequests()`. Tests use `RefreshDatabase`; set the session with `$this->withSession([...])` (there is no Auth facade).
 
 ## Where the detail lives
 

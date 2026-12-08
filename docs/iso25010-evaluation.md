@@ -28,14 +28,18 @@ The end-user survey stays. It is the right instrument for how people *perceive* 
 | **`composer audit`, `npm audit --omit=dev`** | Known vulnerabilities in dependencies | Command line |
 | **`./vendor/bin/pint --test`** | Conformity to the coding rules | Command line |
 | **Labelled consent-form set** + **`php artisan quality:vlm-benchmark`** | The VLM's accuracy against an answer key written before reading | §5; template in `docs/vlm-benchmark/answers.example.json` |
-| **Task-based usability test** (to run with the survey) | Task completion rate, time on task, errors | `docs/test-cases.md`, run by real users |
+| **`php artisan quality:functional`** (added 8 Dec 2026) | FCp-1-G and FAp-1-G per role: each case in `docs/test-cases.md` counts as working only when every test `tests/functional-cases.php` names for it passes | Runs those tests on the in-memory database, or reads a JUnit file from a full run (`php artisan quality:functional <junit.xml>`) |
+| **`UserErrorProtectionTest`** (added 8 Dec 2026) | UEp-1-G: every input of every form of every role, sent each mistake a user can make | `php artisan test --group=quality` (about 10 minutes; left out of the default suite) |
+| **`CoexistenceTest`** (added 8 Dec 2026) | CCo-1-G: the session cookie, framing and posting rules, and the live refresh's share of the connection | Part of `composer run test` |
+| **`scripts/quality/browser-engines-check.cjs`** (added 8 Dec 2026) | PAd-2-G: 13 pages in Chrome, Edge, Firefox's engine, Chrome as an Android phone and Safari's engine as an iPhone | Playwright; usage at the top of the script |
+| **Task-based usability test** (to run with the survey) | Task completion rate, time on task, errors, first-click success, learning curve | `docs/usability-test.md`, run by real users; scored by `php artisan quality:usability <sheet>` |
 | **Lighthouse** (accessibility category) | Accessibility (WCAG 2.1 AA) | `npx lighthouse <url> --only-categories=accessibility`, or Chrome DevTools → Lighthouse |
 
 ---
 
 ## 2. Measures by characteristic
 
-Under **Baseline**, a value is what was measured on 1 December 2026. "—" means the instrument still has to be run.
+Under **Baseline**, a value is what was measured on 1 December 2026, unless it is marked 8 Dec 2026 (§3a). "—" means the instrument still has to be run.
 
 ### 2.1 Functional suitability
 
@@ -64,13 +68,13 @@ Under **Baseline**, a value is what was measured on 1 December 2026. "—" means
 
 | Sub-characteristic | ISO/IEC 25023 measure | Formula | How it is measured in LUSOG | Proposed target | Baseline |
 |---|---|---|---|---|---|
-| Co-existence | CCo-1-G Co-existence with other products | X = A / B; A = products the system runs beside with no constraint or failure, B = products it must run beside | B = what the staff run at the same time on the same computer and connection: the browsers in use, Excel or Google Sheets (opening exports), LIS / DepEd systems in other tabs. A = those where a fixed set of test cases still passes with them open | 1.00 | — |
+| Co-existence | CCo-1-G Co-existence with other products | X = A / B; A = products the system runs beside with no constraint or failure, B = products it must run beside | B = what the staff run at the same time on the same computer and connection: the browsers in use, Excel or Google Sheets (opening exports), LIS / DepEd systems in other tabs. A = those where a fixed set of test cases still passes with them open | 1.00 | 8 Dec 2026: **4 / 4 = 1.00** automated (`CoexistenceTest` and the export tests, §3a); exports opened by hand in each spreadsheet program: — |
 | Interoperability | CIn-1-G Data formats exchangeability | X = A / B; A = data formats exchanged correctly, B = formats to be exchanged | B: exports (.xlsx SF8 / SBFP forms / MLAT / class masterlist, PDF narrative) and imports (class-list .xlsx, attendance sheets, JPG/PNG photos). A: (1) automated: `SbfpFormDownloadTest` 14, `MlatExportTest` 16, `SchoolHeadReportExportTest` 10, `ClassMasterlistDownloadTest` 8, `AdviserStudentImportTest` 23, `FeedingAttendanceImportTest` 17; (2) by hand: each exported file opened in Excel, LibreOffice and Google Sheets with no repair prompt | 1.00 | (1) **88 / 88 tests pass**; (2) — |
 | | CIn-2-G Data exchange protocol sufficiency | X = A / B; A = exchange protocols supported, B = protocols required | External interfaces: RxNorm (allergy check), Gemini (photo readers), the public-holiday API (school calendar). A = those that work, and fail safely when the service is down | 1.00 | 3 / 3 integrated, each stubbed in tests |
 
 ### 2.4 Usability
 
-The survey stays the main instrument here, because these sub-characteristics are about people. The objective measures come from a **task-based test**. Give 5 or more users per role the role's tasks from `docs/test-cases.md`, without help, and record for each task: completed or not, time taken, and errors made.
+The survey stays the main instrument here, because these sub-characteristics are about people. The objective measures come from a **task-based test**. Give 5 or more users per role the role's tasks from `docs/test-cases.md`, without help, and record for each task: completed or not, time taken, and errors made. `docs/usability-test.md` sets out the tasks, the results sheet and the scoring (`php artisan quality:usability`).
 
 | Sub-characteristic | ISO/IEC 25023 measure | Formula | How it is measured in LUSOG | Proposed target | Baseline |
 |---|---|---|---|---|---|
@@ -80,7 +84,7 @@ The survey stays the main instrument here, because these sub-characteristics are
 | | (supplementary) Learning curve | Time on task, 2nd attempt ÷ 1st attempt | Task-based test, the same task twice | ≤ 0.70 | — |
 | Operability | UOp-1-G Operational consistency | X = 1 − A/B; A = tasks done inconsistently with similar tasks elsewhere, B = tasks | Review: the same action (search, open a learner, upload, export) works the same way on every role's pages | ≥ 0.95 | — |
 | | (supplementary) Task completion rate · time on task | Completed ÷ attempted; mean seconds per task | Task-based test | ≥ 0.90 · per task | — |
-| User error protection | UEp-1-G Avoidance of user operation error | X = A / B; A = user inputs protected from causing a malfunction, B = inputs that could be | Inventory of each form's inputs: server-side validation, plausibility checks (`MeasurementPlausibilityTest`), a confirmation step before an irreversible write (e.g. the consent *Confirm Upload*) | ≥ 0.95 | — |
+| User error protection | UEp-1-G Avoidance of user operation error | X = A / B; A = user inputs protected from causing a malfunction, B = inputs that could be | Inventory of each form's inputs: server-side validation, plausibility checks (`MeasurementPlausibilityTest`), a confirmation step before an irreversible write (e.g. the consent *Confirm Upload*). `UserErrorProtectionTest` sends every input of every role's forms each user mistake (§3a) | ≥ 0.95 | 8 Dec 2026: **746 / 746 = 1.00** (129 forms, 8 roles; 48 inputs fixed that day) |
 | | UEp-3-S User error recoverability | X = A / B; A = user errors the system can recover from, B = user errors tested | Test cases that make a mistake on purpose (wrong learner, wrong file, Back from a confirmation) and check it can be undone | ≥ 0.90 | — |
 | User interface aesthetics | UIn-1-S Appearance aesthetics of user interfaces | User rating | **Perception only**: kept in the survey | Survey mean ≥ 4.0 / 5 | — |
 | Accessibility | UAc-1-G Accessibility for users with disabilities | X = A / B; A = functions usable by users with a given disability, B = functions | Lighthouse accessibility score and axe violations on each role's main pages; WCAG 2.1 AA contrast; keyboard-only run of the test cases | Lighthouse 100; 0 contrast failures | **9 / 9 pages score 100** in production: the 4 public pages (sign-in, account request, terms, admin sign-in) and 5 School Nurse pages (dashboard, Health Records, consultation log, medicine inventory, consent list). At first they scored 93–98. Fixes, 1 Dec 2026: muted text `--lg-ink-soft` `#6B7C72` → `#617168` (4.34 → 5.07:1) everywhere; the legacy green `--g700` `#1F8A4C` → `#1B7842` (4.37 → 5.51:1 on white); the admin page's gold label (2.2 → 4.6:1); one heading out of order on Health Records. Other roles' pages: — |
@@ -94,8 +98,8 @@ The survey stays the main instrument here, because these sub-characteristics are
 | | RMa-2-G Mean time between failures (MTBF) | X = operation time ÷ number of failures | Failures = HTTP 5xx responses and crashed deployments (Railway), over the evaluation period | ≥ 720 h (one per month at most) | 7 days: 0 failures; 0 of the last 30 deployments crashed |
 | | RMa-3-G Failure rate | X = failures ÷ requests | Railway HTTP error rate (5xx ÷ requests) | ≤ 0.001 | 7 days: **0 / 11** (traffic too low to conclude) |
 | | RMa-4-S Test coverage | X = A / B; A = test cases executed, B = test cases required | Automated: tests run ÷ tests in the suite. Manual: test cases executed ÷ cases in `docs/test-cases.md`. Line coverage needs a coverage driver (`pcov` or Xdebug, not installed) | 1.00 executed; line coverage ≥ 0.80 | Automated **2,428 / 2,428**; manual —; line —|
-| Availability | RAv-1-G System availability | X = A / B; A = time the system was up, B = time it was scheduled to be up | The Uptime workflow checks `https://sigla-web.up.railway.app/up` every 5 minutes for the evaluation period (≥ 30 days); `quality:uptime` gives passed checks ÷ checks | ≥ 0.995 | — (starts once the workflow is on `main`) |
-| | RAv-2-G Mean down time | X = total down time ÷ number of outages | `quality:uptime`: failed checks within two intervals of each other are one outage, each failed check counted as one 5-minute interval | ≤ 15 min | — |
+| Availability | RAv-1-G System availability | X = A / B; A = time the system was up, B = time it was scheduled to be up | The Uptime workflow checks `https://sigla-web.up.railway.app/up` every 5 minutes for the evaluation period (≥ 30 days); `quality:uptime` gives passed checks ÷ checks | ≥ 0.995 | Interim, 2–8 Dec 2026: **15 / 15 checks = 1.00**; Railway **644 / 644** requests answered, 0 server errors (7 days). Final figure after 30 days of the 5-minute chain (§3a, §4.3) |
+| | RAv-2-G Mean down time | X = total down time ÷ number of outages | `quality:uptime`: failed checks within two intervals of each other are one outage, each failed check counted as one 5-minute interval | ≤ 15 min | Interim: **0 outages**, so 0 min down |
 | Fault tolerance | RFt-1-G Failure avoidance | X = A / B; A = fault patterns the system survives without a failure, B = fault patterns tested | Automated fault-injection tests: one Gemini reading fails and the other stands, flagged for review (`ConsentReadingCrossCheckTest` 20); both fail and the adviser fills the form by hand (`ConsentFormScanTest` 109); RxNorm down and the dispense continues, retried later (`RxNormAllergyCheckTest`); a table not yet migrated and the page falls back; a session expired or missing its school and the user is signed out (`InstitutionScopeTest`, `SessionLifecycleTest`) | 1.00 | All pass (part of the 2,428) |
 | | RFt-3-S Mean fault notification time | Mean time from a fault to someone being told | Uptime monitor alert delay; Railway deploy-failure e-mail | ≤ 10 min | — |
 | Recoverability | RRe-1-G Mean recovery time | X = Σ(time to recover) / n | (1) A failed deployment: Railway keeps the previous one serving, so recovery time is 0. (2) A bad deployment: time to roll back in Railway. (3) Database: time to restore a Railway backup into a copy and verify it (a drill, never against production) | (2) ≤ 5 min (3) ≤ 60 min | (1) The 3 failed builds of 30 Nov caused **no down time**; latest deploy live in 48 s. (2), (3): — |
@@ -232,7 +236,9 @@ php artisan quality:probe https://sigla-web.up.railway.app \
 
 `.github/workflows/uptime.yml` makes GitHub check `https://sigla-web.up.railway.app/up` every 5 minutes. A check runs as a workflow run: one that succeeds is a check passed, one that fails is a check failed. The repository is public, so this costs nothing.
 
-1. Push the workflow to `main`. Checks start within the hour.
+GitHub ran the first version's `*/5` schedule only 15 times from 2 to 8 December. So each run now queues the next one itself and waits out its five minutes, and the schedule stays as a fallback that restarts the chain if it ever breaks.
+
+1. Push the workflow to `main`. Start the chain from the repository's Actions tab (Uptime → Run workflow), or wait for the next scheduled run.
 2. Let it run for at least 30 days.
 3. Count the checks:
 

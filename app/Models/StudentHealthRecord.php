@@ -6,6 +6,7 @@ use App\Casts\EncryptedArray;
 use App\Casts\EncryptedString;
 use App\Models\Concerns\Auditable;
 use App\Support\RequestMemo;
+use App\Support\RosterCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Collection;
@@ -118,6 +119,17 @@ class StudentHealthRecord extends Model
         'attendance_by_month' => EncryptedArray::class,
         'student_details' => EncryptedArray::class,
     ];
+
+    /**
+     * A learner's record written in this request makes the roster this
+     * request has already read stale (RosterCache). Between requests the
+     * cache's own stamp notices every write, these included.
+     */
+    protected static function booted(): void
+    {
+        static::saved(fn () => RosterCache::forget());
+        static::deleted(fn () => RosterCache::forget());
+    }
 
     /**
      * Restrict the query to the logged-in user's school. Records are never

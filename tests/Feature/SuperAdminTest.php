@@ -8,6 +8,7 @@ use App\Support\AccountName;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\Test;
 use Tests\TestCase;
 
@@ -210,5 +211,28 @@ class SuperAdminTest extends TestCase
             'active_school_name' => self::DAVAO_CITY, 'active_institution_id' => $this->davaoCity->id,
         ])->delete(route('dashboard.system-admin.school-admins.destroy', $admin));
         $this->assertDatabaseHas('accounts', ['id' => $admin]);
+    }
+
+    /** A declined request is kept as declined and makes no account. */
+    #[Test]
+    public function it_declines_a_request_and_no_account_is_made(): void
+    {
+        $id = (string) Str::uuid();
+        DB::table('account_requests')->insert([
+            'id' => $id, 'name' => AccountName::seal('Tala Bagwis'), 'username' => 'adviser.bagwis', 'password_hash' => Hash::make('password1'),
+            'role' => 'class_adviser', 'institution_id' => $this->staAna->id, 'school_name' => $this->staAna->name,
+            'status' => 'pending', 'decided_at' => null, 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        $this->withSession($this->superAdmin())
+            ->post(route('dashboard.system-admin.requests.decline', $id))
+            ->assertSessionHas('success', 'Account request declined.');
+
+        $this->assertSame('declined', DB::table('account_requests')->where('id', $id)->value('status'));
+        $this->assertFalse(DB::table('accounts')->where('username', 'adviser.bagwis')->exists());
+
+        $this->flushSession();
+        $this->post('/login', ['email' => 'adviser.bagwis', 'password' => 'password1'])
+            ->assertSessionHas('error', 'Invalid username or password.');
     }
 }
