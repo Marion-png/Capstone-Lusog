@@ -73,7 +73,7 @@
                 </dl>
 
                 <p class="set-note muted">
-                    Contact the System Admin to correct your name, role or school.
+                    Contact the Super Admin to correct your name, role or school.
                     @if ($profile['shows_assignment'])
                         Use Teaching assignment below when your grade or section changes.
                     @endif

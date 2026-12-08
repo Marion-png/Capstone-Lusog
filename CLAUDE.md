@@ -49,16 +49,16 @@ Roles are strings in `session('active_role')`:
 | `class_adviser` | Student data entry, medical certificates, consent forms |
 | `school_head` | **School Head** — reads, monitors, exports; writes nothing but their own session and password |
 | `feeding_coor` | SBFP: attendance, enrolment, SBFP forms, BMI reports |
-| `system_admin` | Account approval/management; the only unscoped role |
-| `school_admin` | **School Admin** — the System Admin's Control Center for **one** school (`App\Support\AdminScope`): its accounts, requests, feeding policy, calendar entries, audit trail. An `accounts` row; only the System Admin appoints one (or `php artisan accounts:create-school-admin`). Never syncs holidays (`SchoolAdminTest`) |
+| `system_admin` | **Super Admin** (shown so on every screen since 2026-12-08; the session value stays `system_admin`) — every school: account approval/management, a school filter on the Control Center, and it appoints and removes each school's School Admin (Control Center → School Admins). The only unscoped role (`SuperAdminTest`) |
+| `school_admin` | **School Admin** — the Super Admin's Control Center for **one** school (`App\Support\AdminScope`): its accounts, requests, feeding policy, calendar entries, audit trail. An `accounts` row; only the Super Admin appoints or removes one (or `php artisan accounts:create-school-admin`); a removed one is signed out on its next request (`InstitutionScope`). Never syncs holidays (`SchoolAdminTest`) |
 
 ### Authentication and route guard
 
-- **No Laravel Auth.** Accounts are rows in `accounts` (usernames unique **per school**). Login writes `active_role`, `active_name`, `active_username`, `active_school_name`, `active_institution_id` (advisers also `assigned_grade_level` / `assigned_section`) into the session. Registration writes `account_requests`; the System Admin approves them. Sign-in and sign-out both `invalidate()` the session (`SessionLifecycleTest`).
+- **No Laravel Auth.** Accounts are rows in `accounts` (usernames unique **per school**). Login writes `active_role`, `active_name`, `active_username`, `active_school_name`, `active_institution_id` (advisers also `assigned_grade_level` / `assigned_section`) into the session. Registration writes `account_requests`; the school's School Admin or the Super Admin approves them. Sign-in and sign-out both `invalidate()` the session (`SessionLifecycleTest`).
 - **`EnsureActiveSession` is the only login guard**, on `dashboard`, `adviser`, `nurse` and `health-records`. In `local`/`testing` it seeds a **prototype session** for whichever role a URL belongs to (`config('app.prototype_sessions')`; never on for the deployed service — `PrototypeSessionTest`). That is why a role's pages live under that role's own URL path.
 - **The guard asks whether somebody is signed in, never who — so every page and every write must check the role itself (invariant).** Role checks are manual string comparisons on `session('active_role')` in the controller or closure. `RoleBoundaryTest` signs in as each role with a real session and requires a 302/403 on pages that are not theirs; add every new role-owned page to its `PAGES` list.
 - **The School Head writes nothing.** `RestrictSchoolHeadWrites` refuses every POST/PUT/PATCH/DELETE for `school_head` unless its route name is in `ALLOWED_ROUTES` (sign in/out, account request, own password only). **Every write route must carry a name** — `SchoolHeadRoleTest` fails an unnamed one.
-- System admin login reads `config('app.system_admin')`. **Never call `env()` outside `config/`** — every deploy caches config. Outside local/testing the public fallback `admin123` opens nothing.
+- The Super Admin's login (`/admin-login`) reads `config('app.system_admin')`. **Never call `env()` outside `config/`** — every deploy caches config. Outside local/testing the public fallback `admin123` opens nothing.
 - **Sign-in hardening (invariant):** both sign-in forms count failures through `App\Support\LoginThrottle`; an empty `password_hash` matches **no** password (accounts are always created with one); an unknown username and a wrong password give the same answer. Free text from the server never goes into `innerHTML` unescaped. `InstitutionScope` ejects a school role with no school on **every** path. `PenetrationTest` guards all of this.
 - Routes are inline closures or controller actions in `routes/web.php`, with no role groups or role middleware.
 
@@ -88,7 +88,7 @@ The database is the source of truth; `session('school_health_card_records')` is 
 
 ### Multi-school separation (invariant)
 
-Every query that reads or writes school-owned data is scoped by the session's `active_institution_id`, and new rows are stamped with it. Use `StudentHealthRecord::forActiveInstitution()` for LRN lookups. Child rows inherit scope through their parent — check the parent's `institution_id` before serving them. **A missing scope reads nothing, never every school.** `InstitutionScope` ejects a scoped role with no school.
+Every query that reads or writes school-owned data is scoped by the session's `active_institution_id`, and new rows are stamped with it. Use `StudentHealthRecord::forActiveInstitution()` for LRN lookups. Child rows inherit scope through their parent — check the parent's `institution_id` before serving them. **A missing scope reads nothing, never every school.** `InstitutionScope` ejects a scoped role with no school. An audit entry about an account is filed under that account's school (`AuditTrail::recordForSchool()`), never the browser's session, so no School Admin's trail names another school's account (`SchoolAdminTest`).
 
 ### Per-section adviser scope (invariant)
 
@@ -96,7 +96,7 @@ A class adviser sees one class. **`App\Support\AdviserClassScope` is the one pla
 
 ### A record is never overwritten across school years (invariant)
 
-`student_health_records` is one row per learner per school year (`student_id` + `institution_id` + `school_year`). Placing a learner in a new year writes a new row. Learners move by LRN, never by name, and are never re-encoded. **Never widen a write to span school years.** The only deletion is the scheduled purge of archived learners (`StudentRetention`, `StudentRecordPurge`) — see `docs/claude/school-year-and-retention.md`.
+`student_health_records` is one row per learner per school year (`student_id` + `institution_id` + `school_year`). Placing a learner in a new year writes a new row. Learners move by LRN, never by name, and are never re-encoded. **Never widen a write to span school years.** A new account never starts on a closed school year: no adviser account is given a section closed for the current year (`SchoolYearTransition::assignmentRefusal()`, `NewAccountOpenSchoolYearTest`). The only deletion is the scheduled purge of archived learners (`StudentRetention`, `StudentRecordPurge`) — see `docs/claude/school-year-and-retention.md`.
 
 ### Round trips are the cost (invariant)
 

@@ -153,7 +153,7 @@ class PenetrationTest extends TestCase
         $this->withoutMiddleware(ValidateCsrfToken::class);
 
         $this->post('/admin-login', ['username' => 'systemadmin', 'password' => 'admin123'])
-            ->assertSessionHas('error', 'Invalid System Admin credentials.');
+            ->assertSessionHas('error', 'Invalid admin credentials.');
 
         $this->assertNotSame('system_admin', session('active_role'));
 

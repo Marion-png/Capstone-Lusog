@@ -57,6 +57,14 @@ class RoleBoundaryTest extends TestCase
     {
         parent::setUp();
         $this->school = Institution::create(['name' => 'Test School', 'status' => 'active']);
+
+        // A School Admin session is only honoured while its account exists
+        // (InstitutionScope signs out a removed one), as a real sign-in has.
+        DB::table('accounts')->insert([
+            'name' => 'Tala Tester', 'username' => 'tala.admin', 'password_hash' => Hash::make('password1'),
+            'role' => 'school_admin', 'institution_id' => $this->school->id, 'school_name' => 'Test School',
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
     }
 
     private function signedInAs(string $role): array
@@ -64,7 +72,7 @@ class RoleBoundaryTest extends TestCase
         return [
             'active_role' => $role,
             'active_name' => 'Tala Tester',
-            'active_username' => 'tala.test',
+            'active_username' => $role === 'school_admin' ? 'tala.admin' : 'tala.test',
             'active_school_name' => 'Test School',
             'active_institution_id' => $role === 'system_admin' ? null : $this->school->id,
             'assigned_grade_level' => $role === 'class_adviser' ? 'Grade 7' : null,

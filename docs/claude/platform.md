@@ -44,7 +44,7 @@ Roles stored as strings in `session('active_role')`. The eight roles are:
 | `class_adviser` | Student data entry, medical certificates, consent forms |
 | `school_head` | **School Head** — reviews, monitors, approves and exports; never encodes. Read-only over every other write path (see the School Head section) |
 | `feeding_coor` | SBFP: uploads attendance (gates the workflow), fills SBFP forms, views auto-tabulated BMI reports |
-| `system_admin` | Account approval/management |
+| `system_admin` | **Super Admin** — every school: account approval/management, School Admins (see the Super Admin section) |
 | `school_admin` | **School Admin** — administers one school from the Control Center |
 
 Role checks in controllers are manual string comparisons on `session('active_role')`.
@@ -54,11 +54,21 @@ Role checks in controllers are manual string comparisons on `session('active_rol
 The System Admin is one environment-credentialed login over every school. A **School Admin** is an `accounts` row (`role = school_admin`, stamped with `institution_id`) that opens the same Control Center and Audit Trail for its one school. `App\Support\AdminScope` is the one place that decides what an admin covers (`isAdmin()`, `institutionId()` — null only for the System Admin, `covers()`); every admin route asks it instead of comparing the role:
 
 - **Reads** — accounts, pending requests, request history, the school list (feeding policy), calendar entries (public holidays plus its own school's closures, `SchoolCalendarController::overview($institutionId)`) and audit entries (`audit_logs.institution_id`) are filtered to its school.
+- **Account entries are filed under the account's school, never the browser's (set 2026-12-08).** An audit entry takes the school of the session that wrote it, so an account request filed from a browser still signed in at another school, or a sign-in mistyped under somebody's leftover session, used to land in the wrong School Admin's trail and name another school's account. `AuditTrail::recordForSchool()` stamps the school the entry is about: a submitted request → the school it is for; approve / decline → the request's school; the Control Center's create → the new account's school (so the System Admin's work on a school's accounts shows in that school's trail); a failed sign-in → the school of the account tried when only one school holds that username, otherwise no school (only the System Admin reads it). Successful sign-ins and everything else keep the session's school. `SchoolAdminTest` checks both directions (Davao City's admin sees nothing of Sta. Ana's, and Sta. Ana's admin nothing of Davao City's).
 - **Writes** — approve/decline treat another school's request as not found; feeding policy for another school is a 403; a created account and a calendar entry are stamped with its school whatever was posted; removing another school's entry reads as not found. It may create any school role except `school_admin`: only the System Admin appoints one (the System Admin's create route accepts `school_admin` with a school), or the console: `php artisan accounts:create-school-admin "<school name or id>" <username> --name="…"`, which prints a generated password once.
 - **Never** — the holiday sync (it closes every school and spends the shared Calendarific quota), and no clinic, learner or role page: unlike `system_admin`, it is on none of those role lists, and every role redirect map sends it back to the Control Center.
 - **Sign-in** — `/admin-login` tries the environment credentials first, then `school_admin` rows with the school sign-in's rules (empty hash matches nothing, unknown username costs a dummy hash, same error either way); the school sign-in also routes it to the Control Center. It is in `InstitutionScope::SCOPED_ROLES`, so a School Admin session without a school is signed out. Its password changes in Settings like any account.
 
 `SchoolAdminTest` guards all of it; `RoleBoundaryTest` lists it among the roles.
+
+### Super Admin (set 2026-12-08)
+
+The environment-credentialed admin over every school is called the **Super Admin** on every screen (the Control Center's title and breadcrumb, the rail, the audit page, Settings, the session's `active_name`, new audit text). The session value is still `system_admin` and the routes keep their `system-admin` names: sessions, tests and the audit history all carry them. `/admin-login`, which both admin kinds use, reads **Admin Access**, and its refusal is "Invalid admin credentials." The Terms of Service still says "System Administrator": changing it is a new Terms version (`TermsOfService::VERSION`), so it was left for the team.
+
+- **School filter.** Above the KPIs, one link per school in use plus All schools (`?school=<id>`). The chosen school narrows the whole page, the same way a School Admin's scope does (accounts, requests, history, feeding policy, calendar). An id that is not a school in use narrows nothing. A School Admin has no filter, and `?school=` never moves it off its own school.
+- **School Admins** (section `#school-admins`, rail link, Super Admin only): each school in use with its School Admin(s), or *No School Admin*, read off the accounts already loaded (no extra query). **Appoint** posts the existing `dashboard.system-admin.accounts.store` with `role=school_admin` (a School Admin posting that role is refused). **Remove** is `dashboard.system-admin.school-admins.destroy` (DELETE). It touches only a `school_admin` row, is a 403 for a School Admin, and is refused for the School Head by name. Its audit entry is filed under that school. The removed admin's open session is signed out on its next request: `InstitutionScope` checks that a `school_admin` session's account still exists (one lookup, only for that role). So test fixtures that sign in as a School Admin need a matching `accounts` row.
+
+`SuperAdminTest` guards it.
 
 ### Account settings (every role, own password only)
 

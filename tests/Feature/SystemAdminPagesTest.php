@@ -223,7 +223,7 @@ class SystemAdminPagesTest extends TestCase
         $this->post('/admin-login', ['username' => 'wrong', 'password' => 'wrong'])
             ->assertRedirect();
 
-        $this->get('/admin-login')->assertOk()->assertSee('Invalid System Admin credentials.');
+        $this->get('/admin-login')->assertOk()->assertSee('Invalid admin credentials.');
 
         $this->post('/admin-login', ['username' => 'systemadmin', 'password' => 'admin123'])
             ->assertRedirect(route('dashboard.system-admin'));

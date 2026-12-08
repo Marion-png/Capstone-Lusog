@@ -75,7 +75,7 @@ class SchoolCalendarController extends Controller
     public function sync(Request $request, PublicHolidaySync $sync): RedirectResponse
     {
         if (! $this->isSystemAdmin($request)) {
-            return redirect()->route('login')->with('error', 'Please sign in as System Admin to sync the school calendar.');
+            return redirect()->route('login')->with('error', 'Please sign in as the Super Admin to sync the school calendar.');
         }
 
         if (! CalendarificClient::isConfigured()) {
@@ -120,7 +120,7 @@ class SchoolCalendarController extends Controller
     public function store(Request $request): RedirectResponse
     {
         if (! AdminScope::isAdmin($request)) {
-            return redirect()->route('login')->with('error', 'Please sign in as System Admin to change the school calendar.');
+            return redirect()->route('login')->with('error', 'Please sign in as an admin to change the school calendar.');
         }
 
         if (AdminScope::isSchoolAdmin($request)) {
@@ -183,7 +183,7 @@ class SchoolCalendarController extends Controller
             'name' => mb_substr($name, 0, 120),
             'kind' => $validated['kind'],
             'source' => SchoolCalendar::SOURCE_MANUAL,
-            'created_by_name' => (string) $request->session()->get('active_name', 'System Admin'),
+            'created_by_name' => (string) $request->session()->get('active_name', 'Super Admin'),
         ]);
 
         $school = Institution::query()->whereKey($institutionId)->value('name');
@@ -195,7 +195,7 @@ class SchoolCalendarController extends Controller
     public function destroy(Request $request, int $day): RedirectResponse
     {
         if (! AdminScope::isAdmin($request)) {
-            return redirect()->route('login')->with('error', 'Please sign in as System Admin to change the school calendar.');
+            return redirect()->route('login')->with('error', 'Please sign in as an admin to change the school calendar.');
         }
 
         $entry = SchoolCalendar::supported() ? SchoolCalendarDay::query()->find($day) : null;

@@ -14,6 +14,7 @@ use App\Support\AuditTrail;
 use App\Support\FeedingWeighIns;
 use App\Support\HealthServicesOffered;
 use App\Support\RequestMemo;
+use App\Support\SchoolYearTransition;
 use App\Support\WorkingSchoolYear;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -48,8 +49,17 @@ class SettingsController extends Controller
             'assignmentYearOptions' => $profile['can_change_assignment'] && WorkingSchoolYear::enabled()
                 ? WorkingSchoolYear::options($institutionId)
                 : [],
+            // An adviser is not offered a section whose year is already
+            // closed, except the one they hold.
             'assignmentCatalog' => $profile['can_change_assignment']
-                ? InstitutionSection::catalogFor($institutionId)
+                ? ($profile['role'] === 'class_adviser'
+                    ? SchoolYearTransition::openCatalog(
+                        InstitutionSection::catalogFor($institutionId),
+                        $institutionId,
+                        StudentHealthRecord::currentSchoolYear(),
+                        [$profile['assigned_grade_level'], $profile['assigned_section']],
+                    )
+                    : InstitutionSection::catalogFor($institutionId))
                 : [],
             // The School Nurse's Health Services Offered; nobody else's page
             // carries it.
@@ -224,6 +234,18 @@ class SettingsController extends Controller
             }
 
             [$grade, $section] = $canonical;
+        }
+
+        // An adviser does not move into a section whose year is already
+        // closed. Re-saving the section they hold is always allowed.
+        $movesSection = strcasecmp($grade, trim($profile['assigned_grade_level'])) !== 0
+            || strcasecmp($section, trim($profile['assigned_section'])) !== 0;
+
+        if ($profile['role'] === 'class_adviser' && $movesSection
+            && ($closed = SchoolYearTransition::assignmentRefusal($institutionId, $grade, $section, $schoolYear))) {
+            return redirect()->route('settings')->withInput($request->only([
+                'assigned_grade_level', 'assigned_section', 'school_year',
+            ]))->withErrors(['assigned_section' => $closed], 'assignment');
         }
 
         $account = DB::transaction(function () use ($profile, $institutionId, $grade, $section, $schoolYear, $anyYear) {

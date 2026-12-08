@@ -3,8 +3,11 @@
 namespace App\Http\Middleware;
 
 use App\Support\AccountSettings;
+use App\Support\AdminScope;
+use App\Support\SchemaCache;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\Response;
 
 class InstitutionScope
@@ -21,7 +24,8 @@ class InstitutionScope
         'school_admin',
     ];
 
-    // These roles see all schools — no institution filter applied.
+    // These roles see all schools — no institution filter applied. The session
+    // value stays `system_admin`; the role is shown as the Super Admin.
     const ADMIN_ROLES = ['system_admin'];
 
     public function handle(Request $request, Closure $next): Response
@@ -55,11 +59,35 @@ class InstitutionScope
                 ]);
 
                 return redirect()->route('login')
-                    ->with('error', 'Your account has no school assigned. Contact the System Admin.');
+                    ->with('error', 'Your account has no school assigned. Contact the Super Admin.');
+            }
+
+            // A School Admin the Super Admin has removed is signed out on its
+            // next request, not when its session happens to expire. One
+            // lookup, only for this role, which only uses the admin pages.
+            if ($role === AdminScope::SCHOOL_ADMIN && ! $this->isSignInPage($request)
+                && ! $this->schoolAdminStillExists($request, (int) $institutionId)) {
+                $request->session()->invalidate();
+
+                return redirect()->route('login')
+                    ->with('error', 'This admin account has been removed.');
             }
         }
 
         return $next($request);
+    }
+
+    private function schoolAdminStillExists(Request $request, int $institutionId): bool
+    {
+        if (! SchemaCache::hasTable('accounts')) {
+            return false;
+        }
+
+        return DB::table('accounts')
+            ->where('role', AdminScope::SCHOOL_ADMIN)
+            ->where('institution_id', $institutionId)
+            ->whereRaw('LOWER(TRIM(username)) = ?', [strtolower(trim((string) $request->session()->get('active_username', '')))])
+            ->exists();
     }
 
     private function isSignInPage(Request $request): bool

@@ -4,7 +4,7 @@
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="csrf-token" content="{{ csrf_token() }}">
-	<title>Control Center - {{ ($isSchoolAdmin ?? false) ? 'School Admin' : 'System Admin' }} - SIGLA</title>
+	<title>Control Center - {{ ($isSchoolAdmin ?? false) ? 'School Admin' : 'Super Admin' }} - SIGLA</title>
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
@@ -49,7 +49,13 @@
 		'nutricor' => 'Nutrition Coordinator (removed)',
 	];
 	$schoolScopedRoles = [...\App\Support\AccountSettings::SCHOOL_ROLES, ...\App\Support\AccountSettings::RETIRED_ROLES, 'school_admin'];
-	$adminLabel = ($isSchoolAdmin ?? false) ? 'School Admin' : 'System Admin';
+	$adminLabel = ($isSchoolAdmin ?? false) ? 'School Admin' : 'Super Admin';
+	$isSuperAdmin = ! ($isSchoolAdmin ?? false);
+
+	// The Super Admin's school filter (?school=<id>) and the School Admins it
+	// appoints, read off the accounts already loaded — no extra query.
+	$filterSchoolsCollection = collect($filterSchools ?? []);
+	$schoolAdmins = $accountsCollection->where('role', 'school_admin')->groupBy(fn ($a) => (int) ($a['institution_id'] ?? 0));
 
 	// One rendering of the assignment cell for all three tables, so an
 	// adviser's class and a nurse's school read the same way wherever
@@ -82,7 +88,7 @@
 
 		<div class="page-header sa-header">
 			<div class="sa-headline">
-				<h1 class="page-title">{{ ($isSchoolAdmin ?? false) ? 'School' : 'System' }} Administrator <span>Control Center</span></h1>
+				<h1 class="page-title">{{ ($isSchoolAdmin ?? false) ? 'School' : 'Super' }} Administrator <span>Control Center</span></h1>
 				<p class="sa-meta">
 					<span class="tnum">{{ number_format($accountsCollection->count()) }} {{ \Illuminate\Support\Str::plural('account', $accountsCollection->count()) }}</span>
 					<span class="sa-sep">&middot;</span>
@@ -98,6 +104,16 @@
 				</a>
 			</div>
 		</div>
+
+		@if ($isSuperAdmin && $filterSchoolsCollection->count() > 1)
+			<nav class="sa-school-filter" aria-label="School">
+				<a href="{{ route('dashboard.system-admin') }}" class="sa-school-chip {{ ($schoolFilter ?? null) === null ? 'is-active' : '' }}" @if (($schoolFilter ?? null) === null) aria-current="page" @endif>All schools</a>
+				@foreach ($filterSchoolsCollection as $filterSchool)
+					@php $isChosen = (int) ($schoolFilter ?? 0) === (int) $filterSchool->id; @endphp
+					<a href="{{ route('dashboard.system-admin', ['school' => $filterSchool->id]) }}" class="sa-school-chip {{ $isChosen ? 'is-active' : '' }}" @if ($isChosen) aria-current="page" @endif>{{ $filterSchool->name }}</a>
+				@endforeach
+			</nav>
+		@endif
 
 		@if (session('success'))
 			<div class="flash ok">{{ session('success') }}</div>
@@ -209,6 +225,91 @@
 				</div>
 			</div>
 		</section>
+
+		{{-- The Super Admin appoints and removes each school's School Admin.
+		     A School Admin never sees this section: only the Super Admin
+		     appoints one (dashboard.system-admin.accounts.store refuses the
+		     role from anybody else). --}}
+		@if ($isSuperAdmin)
+			@php
+				$appointOld = old('role') === 'school_admin';
+				$adminCount = $schoolAdmins->flatten(1)->count();
+			@endphp
+			<section class="sa-block" id="school-admins">
+				<div class="section-head">
+					<h2 class="section-title">School Admins</h2>
+					<span class="section-meta tnum">{{ number_format($adminCount) }} {{ \Illuminate\Support\Str::plural('admin', $adminCount) }}</span>
+				</div>
+				<div class="table-card sa-admins-table">
+					<div class="table-scroll">
+						<table>
+							<thead><tr><th>School</th><th>Name</th><th>Username</th><th>Appointed</th><th>Action</th></tr></thead>
+							<tbody>
+								@forelse ($institutionsCollection as $school)
+									@forelse ($schoolAdmins->get((int) $school->id, collect()) as $admin)
+										<tr>
+											<td><strong>{{ $school->name }}</strong></td>
+											<td>{{ $admin['name'] ?? '-' }}</td>
+											<td class="sa-cell-mono">{{ $admin['username'] ?? '-' }}</td>
+											<td class="sa-nowrap tnum">{{ $when($admin['created_at'] ?? null) }}</td>
+											<td>
+												<form method="POST" action="{{ route('dashboard.system-admin.school-admins.destroy', $admin['id']) }}">
+													@csrf
+													@method('DELETE')
+													<button type="submit" class="btn btn-secondary btn-sm is-danger" aria-label="Remove School Admin {{ $admin['username'] ?? '' }}">Remove</button>
+												</form>
+											</td>
+										</tr>
+									@empty
+										<tr>
+											<td><strong>{{ $school->name }}</strong></td>
+											<td colspan="4"><span class="badge badge-neutral">No School Admin</span></td>
+										</tr>
+									@endforelse
+								@empty
+									<tr><td colspan="5" class="table-empty">No schools on file.</td></tr>
+								@endforelse
+							</tbody>
+						</table>
+					</div>
+				</div>
+
+				<article class="card sa-policy sa-appoint">
+					<form method="POST" action="{{ route('dashboard.system-admin.accounts.store') }}" autocomplete="off">
+						@csrf
+						<input type="hidden" name="role" value="school_admin">
+						<div class="sa-policy-head">
+							<div class="sa-policy-school">Appoint a School Admin</div>
+						</div>
+						<div class="sa-policy-grid sa-appoint-grid">
+							<div class="sa-field">
+								<label class="field-label" for="appoint-school">School</label>
+								<select class="select" id="appoint-school" name="institution_id" required>
+									@foreach ($institutionsCollection as $school)
+										<option value="{{ $school->id }}" @selected($appointOld && (string) old('institution_id') === (string) $school->id)>{{ $school->name }}</option>
+									@endforeach
+								</select>
+							</div>
+							<div class="sa-field">
+								<label class="field-label" for="appoint-name">Name</label>
+								<input type="text" class="input" id="appoint-name" name="name" maxlength="255" value="{{ $appointOld ? old('name') : '' }}" required>
+							</div>
+							<div class="sa-field">
+								<label class="field-label" for="appoint-username">Username</label>
+								<input type="text" class="input" id="appoint-username" name="username" maxlength="255" value="{{ $appointOld ? old('username') : '' }}" autocomplete="off" autocapitalize="none" spellcheck="false" required>
+							</div>
+							<div class="sa-field">
+								<label class="field-label" for="appoint-password">Password</label>
+								<input type="password" class="input" id="appoint-password" name="password" autocomplete="new-password" required>
+							</div>
+						</div>
+						<div class="sa-policy-foot">
+							<button type="submit" class="btn btn-primary" @disabled($institutionsCollection->isEmpty())>Appoint School Admin</button>
+						</div>
+					</form>
+				</article>
+			</section>
+		@endif
 
 		<section class="sa-block" id="feeding-policy">
 			<div class="section-head">
@@ -378,7 +479,7 @@
 								@endforeach
 							</div>
 							{{-- Public holidays close every school and each sync spends
-							     the shared API quota, so syncing is the System Admin's. --}}
+							     the shared API quota, so syncing is the Super Admin's. --}}
 							@unless ($isSchoolAdmin ?? false)
 								<div class="sa-policy-foot">
 									<button type="submit" class="btn btn-primary" @disabled(! $cal['configured'])>Sync Holidays</button>
@@ -420,7 +521,7 @@
 								</div>
 								<div class="sa-field">
 									<label class="field-label" for="cal-name">Reason</label>
-									<input type="text" class="input" id="cal-name" name="name" maxlength="120" value="{{ old('name') }}" placeholder="Typhoon Signal No. 2" required>
+									<input type="text" class="input" id="cal-name" name="name" maxlength="120" value="{{ old('starts_on') !== null ? old('name') : '' }}" placeholder="Typhoon Signal No. 2" required>
 								</div>
 							</div>
 							<div class="sa-policy-foot">
@@ -441,7 +542,7 @@
 										<td class="sa-nowrap tnum">{{ $calRange($entry->starts_on, $entry->ends_on) }}</td>
 										<td>
 											<strong>{{ $entry->name }}</strong>
-											<span class="sa-cell-sub">{{ $entry->source === \App\Support\SchoolCalendar::SOURCE_API ? 'Calendarific' : 'Entered by '.($entry->created_by_name ?: 'System Admin') }}</span>
+											<span class="sa-cell-sub">{{ $entry->source === \App\Support\SchoolCalendar::SOURCE_API ? 'Calendarific' : 'Entered by '.($entry->created_by_name ?: 'Super Admin') }}</span>
 										</td>
 										<td><span class="badge {{ $kindBadge }}">{{ $kindLabel }}</span></td>
 										<td>{{ $entry->institution_id === null ? 'All schools' : ($entry->institution->name ?? '—') }}</td>

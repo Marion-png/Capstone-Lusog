@@ -44,7 +44,7 @@ class AccountSettings
         'class_adviser' => 'Class Adviser',
         'school_head' => 'School Head',
         'feeding_coor' => 'Feeding Coordinator',
-        'system_admin' => 'System Admin',
+        'system_admin' => 'Super Admin',
         'school_admin' => 'School Admin',
     ];
 
@@ -201,7 +201,7 @@ class AccountSettings
     public static function passwordBlockedReason(array $profile): string
     {
         if ($profile['is_env_credentialed'] ?? false) {
-            return 'The System Admin signs in with credentials held in the server environment, '
+            return 'The Super Admin signs in with credentials held in the server environment, '
                 .'so there is no stored password to change here.';
         }
 

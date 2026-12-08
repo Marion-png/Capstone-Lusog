@@ -7,6 +7,8 @@ use App\Models\Institution;
 use App\Models\StudentHealthRecord;
 use App\Support\SchoolLetterhead;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -85,6 +87,14 @@ class SchoolSealSeparationTest extends TestCase
                 'services' => [],
                 'signed_at' => now(),
             ])->id;
+
+            // A School Admin session is only honoured while its account
+            // exists (InstitutionScope), as a real sign-in has.
+            DB::table('accounts')->insert([
+                'name' => 'Test school_admin', 'username' => 'test.school_admin', 'password_hash' => Hash::make('password1'),
+                'role' => 'school_admin', 'institution_id' => $school->id, 'school_name' => $school->name,
+                'created_at' => now(), 'updated_at' => now(),
+            ]);
         }
     }
 

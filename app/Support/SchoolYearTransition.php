@@ -103,6 +103,89 @@ final class SchoolYearTransition
     }
 
     /**
+     * Why an adviser account may not be given this section, or null when it
+     * may.
+     *
+     * A new account never starts on a closed school year (set 2026-12-08): a
+     * section closed for the year is read-only until the next one begins, so
+     * an adviser handed it could add nobody. Registration, the Control
+     * Center's create and approve, and the teacher's own Teaching Assignment
+     * all ask this. A new account works in the calendar's year, which is the
+     * default; Teaching Assignment passes the year being chosen.
+     */
+    public static function assignmentRefusal(?int $institutionId, ?string $grade, ?string $section, ?string $schoolYear = null): ?string
+    {
+        $grade = trim((string) $grade);
+        $section = trim((string) $section);
+
+        if (! $institutionId || $grade === '' || $section === '') {
+            return null;
+        }
+
+        $schoolYear ??= SchoolYear::calendar();
+
+        return self::isClosed((int) $institutionId, $schoolYear, $grade, $section)
+            ? 'S.Y. '.$schoolYear.' is already closed for '.LearnerPlacement::sectionLabel($grade, $section).'. Select another section.'
+            : null;
+    }
+
+    /**
+     * A school's section catalogue (InstitutionSection::catalogFor) without
+     * the sections whose school year is closed: the sections an account may be
+     * given. One query, whatever the catalogue's size. `$keep` is a teacher's
+     * own current [grade, section], which stays on offer so re-saving their
+     * assignment never fails.
+     *
+     * @param  array<string, list<string>>  $catalog
+     * @param  array{0: ?string, 1: ?string}|null  $keep
+     * @return array<string, list<string>>
+     */
+    public static function openCatalog(array $catalog, ?int $institutionId, ?string $schoolYear = null, ?array $keep = null): array
+    {
+        if ($catalog === [] || ! $institutionId || ! SchemaCache::hasTable('section_closures')) {
+            return $catalog;
+        }
+
+        $closed = [];
+
+        foreach (SectionClosure::query()
+            ->where('institution_id', $institutionId)
+            ->where('school_year', $schoolYear ?? SchoolYear::calendar())
+            ->get(['grade_level', 'section']) as $closure) {
+            $closed[self::sectionKey((string) $closure->grade_level, (string) $closure->section)] = true;
+        }
+
+        if ($closed === []) {
+            return $catalog;
+        }
+
+        if ($keep !== null) {
+            unset($closed[self::sectionKey((string) ($keep[0] ?? ''), (string) ($keep[1] ?? ''))]);
+        }
+
+        $open = [];
+
+        foreach ($catalog as $grade => $names) {
+            $names = array_values(array_filter(
+                $names,
+                fn (string $name): bool => ! isset($closed[self::sectionKey((string) $grade, $name)])
+            ));
+
+            if ($names !== []) {
+                $open[$grade] = $names;
+            }
+        }
+
+        return $open;
+    }
+
+    /** A grade + section as every section is compared: trimmed, without regard to case. */
+    private static function sectionKey(string $grade, string $section): string
+    {
+        return strtolower(trim($grade)).'|'.strtolower(trim($section));
+    }
+
+    /**
      * Close a section's school year: one status per learner, one transaction.
      *
      * Every learner still in the section must be given a status the grade

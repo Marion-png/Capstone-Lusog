@@ -9,8 +9,10 @@ use Illuminate\Http\Request;
  *
  * Two roles reach it:
  *
- *  - `system_admin` signs in with the SYSTEM_ADMIN_* environment credentials
- *    and administers every school. It is the only unscoped role.
+ *  - `system_admin` (the **Super Admin** on every screen) signs in with the
+ *    SYSTEM_ADMIN_* environment credentials and administers every school,
+ *    appointing and removing each school's School Admin. It is the only
+ *    unscoped role.
  *  - `school_admin` is an `accounts` row stamped with one school. It sees and
  *    changes that school's accounts, account requests, feeding policy,
  *    calendar entries and audit trail, and nothing of any other school's.

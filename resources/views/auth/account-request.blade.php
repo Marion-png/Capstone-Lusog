@@ -397,7 +397,7 @@
             <img src="{{ asset('images/sigla-logo.png') }}" alt="" class="head-logo" aria-hidden="true">
             <div class="head-text">
                 <h1>Create Account Request</h1>
-                <p>Fill out this form. Your request will be reviewed by the System Admin.</p>
+                <p>Fill out this form. Your request will be reviewed by an admin.</p>
             </div>
         </header>
         <div class="body">

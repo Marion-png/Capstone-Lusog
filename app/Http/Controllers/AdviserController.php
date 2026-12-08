@@ -157,7 +157,7 @@ class AdviserController extends Controller
 
             return back()
                 ->withInput()
-                ->with('error', 'LRN '.$validated['lrn'].' is already enrolled in another class at this school. Ask the School Head or System Admin to transfer the learner.');
+                ->with('error', 'LRN '.$validated['lrn'].' is already enrolled in another class at this school. Ask the School Head or Super Admin to transfer the learner.');
         }
 
         // Enroll and Edit share one form. Only Edit may change a learner the

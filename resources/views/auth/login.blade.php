@@ -651,7 +651,7 @@
                         </tr>
                         @endforeach
                         <tr>
-                            <td><span class="demo-role-badge">System Admin</span></td>
+                            <td><span class="demo-role-badge">Super Admin</span></td>
                             <td><code>systemadmin</code></td>
                             <td><code>admin123</code></td>
                             <td>
@@ -663,7 +663,7 @@
                     </tbody>
                 </table>
                 <p class="demo-note">
-                    Click <strong>Use</strong> to auto-fill the login form, or copy credentials manually. System Admin uses a separate login page.
+                    Click <strong>Use</strong> to auto-fill the login form, or copy credentials manually. Super Admin uses a separate login page.
                 </p>
             </div>
         </div>

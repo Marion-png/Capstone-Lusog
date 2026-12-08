@@ -61,6 +61,7 @@ use App\Support\SchemaCache;
 use App\Support\SchoolLetterhead;
 use App\Support\SchoolPulse;
 use App\Support\SchoolYear;
+use App\Support\SchoolYearTransition;
 use App\Support\StudentRosterSync;
 use App\Support\TermsOfService;
 use Illuminate\Http\Request;
@@ -192,6 +193,17 @@ Route::post('/account-request', function (Request $request) {
         [$validated['assigned_grade_level'], $validated['assigned_section']] = $canonical;
     }
 
+    // A new account never starts on a closed school year.
+    if ($role === 'class_adviser' && ($closed = SchoolYearTransition::assignmentRefusal(
+        $requestedInstitutionId,
+        $validated['assigned_grade_level'] ?? null,
+        $validated['assigned_section'] ?? null,
+    ))) {
+        return back()
+            ->withErrors(['assigned_section' => $closed])
+            ->withInput();
+    }
+
     $alreadyPending = Schema::hasTable('account_requests') && DB::table('account_requests')
         ->whereRaw('LOWER(TRIM(username)) = ?', [$username])
         ->where('institution_id', $requestedInstitutionId)
@@ -214,7 +226,8 @@ Route::post('/account-request', function (Request $request) {
 
     // The agreement is kept in the append-only audit trail, with the version
     // agreed to, so it can be shown later who agreed to what and when.
-    AuditTrail::record('created', 'AccountRequest', null, "Account request submitted for username '{$username}' ({$role}); agreed to the Terms of Service v".TermsOfService::VERSION.' (effective '.TermsOfService::EFFECTIVE.')');
+    // Filed under the school it is for, whoever's session this browser holds.
+    AuditTrail::recordForSchool($institutionId, 'created', 'AccountRequest', null, "Account request submitted for username '{$username}' ({$role}); agreed to the Terms of Service v".TermsOfService::VERSION.' (effective '.TermsOfService::EFFECTIVE.')');
 
     DB::table('account_requests')->insert([
         'id' => (string) str()->uuid(),
@@ -234,7 +247,7 @@ Route::post('/account-request', function (Request $request) {
 
     return redirect()
         ->route('account.request')
-        ->with('success', 'Account request submitted. Please wait for System Admin approval.');
+        ->with('success', 'Account request submitted. Please wait for an admin to approve it.');
 })->middleware('throttle:10,10')->name('account.request.submit');
 
 // Prototype flow: Class Adviser -> School Nurse (Session-based, no database)
@@ -518,10 +531,15 @@ Route::get('/api/institutions', function () {
 
 // API: the sections one school runs, grouped by grade level, for the cascading
 // grade/section dropdowns on the account-request form. School structure, not
-// personal information — no session is needed to read it.
+// personal information — no session is needed to read it. A section whose
+// school year is already closed is left out: a new account never starts on a
+// closed year (the submit route refuses one too).
 Route::get('/api/institutions/{institutionId}/sections', function (string $institutionId) {
     return response()->json([
-        'grades' => (object) InstitutionSection::catalogFor((int) $institutionId),
+        'grades' => (object) SchoolYearTransition::openCatalog(
+            InstitutionSection::catalogFor((int) $institutionId),
+            (int) $institutionId,
+        ),
     ]);
 })->whereNumber('institutionId')->name('api.institutions.sections');
 
@@ -1355,7 +1373,7 @@ Route::get('/dashboard/system-admin', function (Request $request) {
         if (! $activeRole) {
             return redirect()
                 ->route('login')
-                ->with('error', 'Please sign in as System Admin to access this page.');
+                ->with('error', 'Please sign in as an admin to access this page.');
         }
 
         $routeByRole = [
@@ -1370,25 +1388,12 @@ Route::get('/dashboard/system-admin', function (Request $request) {
 
         return redirect()
             ->route($routeByRole[$activeRole] ?? 'dashboard.school-nurse')
-            ->with('error', 'You are not authorized to open the System Admin page.');
+            ->with('error', 'You are not authorized to open the Control Center.');
     }
 
-    // A School Admin reads its own school's rows only; the System Admin, every
-    // school's. Null means unscoped, so only the System Admin ever gets it.
+    // A School Admin reads its own school's rows only; the Super Admin, every
+    // school's. Null means unscoped, so only the Super Admin ever gets it.
     $scopeId = AdminScope::institutionId($request);
-    $scoped = fn ($query) => $query->when($scopeId !== null, fn ($q) => $q->where('institution_id', $scopeId));
-
-    $accounts = Schema::hasTable('accounts')
-        ? $scoped(DB::table('accounts'))->orderByDesc('created_at')->get()->map(fn ($r) => AccountName::open((array) $r))->values()->all()
-        : [];
-
-    $pendingRequests = Schema::hasTable('account_requests')
-        ? $scoped(DB::table('account_requests'))->where('status', 'pending')->orderByDesc('created_at')->get()->map(fn ($r) => AccountName::open((array) $r))->values()->all()
-        : [];
-
-    $requestHistory = Schema::hasTable('account_requests')
-        ? $scoped(DB::table('account_requests'))->whereIn('status', ['accepted', 'declined'])->orderByDesc('decided_at')->get()->map(fn ($r) => AccountName::open(array_merge((array) $r, ['submitted_at' => $r->created_at])))->values()->all()
-        : [];
 
     // Per-school feeding policy. The threshold is the one figure the SRS
     // requires to be school-configurable, so it is administered here rather
@@ -1408,7 +1413,7 @@ Route::get('/dashboard/system-admin', function (Request $request) {
     // set a policy for (so a setting is never hidden from the person who
     // made it). The rest of the division catalogue stays in the table —
     // nothing is deleted — it simply has nothing to administer.
-    $institutions = Schema::hasTable('institutions')
+    $schoolsInUse = Schema::hasTable('institutions')
         ? Institution::query()
             ->when($scopeId !== null, fn ($query) => $query->whereKey($scopeId))
             ->where(function ($query) use ($policyColumns) {
@@ -1428,11 +1433,37 @@ Route::get('/dashboard/system-admin', function (Request $request) {
             ->get(array_merge(['id', 'name'], $policyColumns))
         : collect();
 
+    // The Super Admin may narrow the whole page to one school in use
+    // (?school=<id>); an id it does not list narrows nothing. A School Admin
+    // is always on its own school and has no filter.
+    $schoolFilter = $scopeId === null
+        ? $schoolsInUse->firstWhere('id', (int) $request->query('school', 0))?->id
+        : null;
+    $listScope = $scopeId ?? $schoolFilter;
+    $scoped = fn ($query) => $query->when($listScope !== null, fn ($q) => $q->where('institution_id', $listScope));
+    $institutions = $schoolFilter !== null ? $schoolsInUse->where('id', $schoolFilter)->values() : $schoolsInUse;
+
+    $accounts = Schema::hasTable('accounts')
+        ? $scoped(DB::table('accounts'))->orderByDesc('created_at')->get()->map(fn ($r) => AccountName::open((array) $r))->values()->all()
+        : [];
+
+    $pendingRequests = Schema::hasTable('account_requests')
+        ? $scoped(DB::table('account_requests'))->where('status', 'pending')->orderByDesc('created_at')->get()->map(fn ($r) => AccountName::open((array) $r))->values()->all()
+        : [];
+
+    $requestHistory = Schema::hasTable('account_requests')
+        ? $scoped(DB::table('account_requests'))->whereIn('status', ['accepted', 'declined'])->orderByDesc('decided_at')->get()->map(fn ($r) => AccountName::open(array_merge((array) $r, ['submitted_at' => $r->created_at])))->values()->all()
+        : [];
+
     return view('dashboard.system-admin', [
         'accounts' => $accounts,
         'pendingRequests' => $pendingRequests,
         'requestHistory' => $requestHistory,
         'institutions' => $institutions,
+        // The Super Admin's school filter: every school in use, and the one
+        // chosen (null = all schools).
+        'filterSchools' => $scopeId === null ? $schoolsInUse : collect(),
+        'schoolFilter' => $schoolFilter,
         'defaultAtRiskThreshold' => FeedingAtRiskRule::fromConfig()->thresholdPercent(),
         'defaultMinObservationDays' => FeedingAtRiskRule::fromConfig()->minimumObservationDays(),
         'defaultAtRiskMode' => FeedingAtRiskRule::fromConfig()->mode(),
@@ -1449,7 +1480,7 @@ Route::get('/dashboard/system-admin', function (Request $request) {
         ],
         // The public holidays read from Calendarific and the suspensions and
         // breaks entered here — the days a school holds no feeding session.
-        'calendar' => SchoolCalendarController::overview($scopeId),
+        'calendar' => SchoolCalendarController::overview($listScope),
         'isSchoolAdmin' => AdminScope::isSchoolAdmin($request),
     ]);
 })->name('dashboard.system-admin');
@@ -1493,7 +1524,7 @@ Route::delete('/dashboard/system-admin/calendar/{day}', [SchoolCalendarControlle
  */
 Route::post('/dashboard/system-admin/institutions/{institution}/at-risk-threshold', function (Request $request, int $institution) {
     if (! AdminScope::isAdmin($request)) {
-        return redirect()->route('login')->with('error', 'Please sign in as System Admin to change feeding policy.');
+        return redirect()->route('login')->with('error', 'Please sign in as an admin to change feeding policy.');
     }
 
     abort_unless(AdminScope::covers($request, $institution), 403, 'You can change only your own school\'s feeding policy.');
@@ -1604,7 +1635,7 @@ Route::get('/dashboard/system-admin/audit-logs', function (Request $request) {
     if (! AdminScope::isAdmin($request)) {
         return redirect()
             ->route('login')
-            ->with('error', 'Only System Admin can view the audit trail.');
+            ->with('error', 'Only an admin can view the audit trail.');
     }
 
     $filterAction = trim((string) $request->query('action', ''));
@@ -1641,12 +1672,12 @@ Route::post('/dashboard/system-admin/accounts', function (Request $request) {
     if (! AdminScope::isAdmin($request)) {
         return redirect()
             ->route('login')
-            ->with('error', 'Only System Admin can create user accounts.');
+            ->with('error', 'Only an admin can create user accounts.');
     }
 
     $scopedRoles = [...AccountSettings::SCHOOL_ROLES, AdminScope::SCHOOL_ADMIN];
 
-    // Only the System Admin appoints a School Admin; a School Admin creates
+    // Only the Super Admin appoints a School Admin; a School Admin creates
     // its own school's staff and nobody else.
     $creatableRoles = AdminScope::isSystemAdmin($request)
         ? $scopedRoles
@@ -1680,6 +1711,17 @@ Route::post('/dashboard/system-admin/accounts', function (Request $request) {
     $username = strtolower(trim($validated['username']));
     $institutionId = in_array($role, $scopedRoles, true) ? ((int) $validated['institution_id']) : null;
 
+    // A new account never starts on a closed school year.
+    if ($role === 'class_adviser' && ($closed = SchoolYearTransition::assignmentRefusal(
+        $institutionId,
+        $validated['assigned_grade_level'] ?? null,
+        $validated['assigned_section'] ?? null,
+    ))) {
+        return back()
+            ->withErrors(['assigned_section' => $closed])
+            ->withInput();
+    }
+
     // Usernames are unique per school, not globally — one account per school.
     $alreadyExists = Schema::hasTable('accounts') && DB::table('accounts')
         ->whereRaw('LOWER(TRIM(username)) = ?', [$username])
@@ -1694,8 +1736,8 @@ Route::post('/dashboard/system-admin/accounts', function (Request $request) {
 
     $institution = $institutionId ? Institution::find($institutionId) : null;
 
-    $actor = AdminScope::isSchoolAdmin($request) ? 'School Admin' : 'System Admin';
-    AuditTrail::record('created', 'Account', null, "{$actor} created account '{$username}' ({$role})");
+    $actor = AdminScope::isSchoolAdmin($request) ? 'School Admin' : 'Super Admin';
+    AuditTrail::recordForSchool($institutionId, 'created', 'Account', null, "{$actor} created account '{$username}' ({$role})");
 
     DB::table('accounts')->insert([
         'name' => AccountName::seal($validated['name']),
@@ -1710,14 +1752,48 @@ Route::post('/dashboard/system-admin/accounts', function (Request $request) {
         'updated_at' => now(),
     ]);
 
-    return back()->with('success', 'User account created successfully.');
+    return back()->with('success', $role === AdminScope::SCHOOL_ADMIN
+        ? "School Admin '{$username}' appointed for {$institution?->name}."
+        : 'User account created successfully.');
 })->name('dashboard.system-admin.accounts.store');
+
+/*
+ * The Super Admin removes a school's School Admin. Only a `school_admin` row
+ * is ever touched here; no other account can be removed from this route.
+ * The removed admin's open session is signed out on its next request
+ * (InstitutionScope). Raw DB write, so the audit entry is recorded here, filed
+ * under that school.
+ */
+Route::delete('/dashboard/system-admin/school-admins/{account}', function (Request $request, int $account) {
+    if (! AdminScope::isAdmin($request)) {
+        return redirect()->route('login')->with('error', 'Please sign in as the Super Admin to remove a School Admin.');
+    }
+
+    abort_unless(AdminScope::isSystemAdmin($request), 403, 'Only the Super Admin can remove a School Admin.');
+
+    $target = DB::table('accounts')->where('id', $account)->where('role', AdminScope::SCHOOL_ADMIN)->first();
+
+    if ($target === null) {
+        return back()->with('error', 'School Admin not found.');
+    }
+
+    DB::table('accounts')->where('id', $target->id)->where('role', AdminScope::SCHOOL_ADMIN)->delete();
+
+    $username = strtolower(trim((string) $target->username));
+    AuditTrail::recordForSchool(
+        isset($target->institution_id) ? (int) $target->institution_id : null,
+        'deleted', 'Account', (int) $target->id,
+        "Super Admin removed School Admin '{$username}'"
+    );
+
+    return back()->with('success', "School Admin '{$username}' removed from ".($target->school_name ?: 'its school').'.');
+})->whereNumber('account')->name('dashboard.system-admin.school-admins.destroy');
 
 Route::post('/dashboard/system-admin/requests/{requestId}/approve', function (Request $request, string $requestId) {
     if (! AdminScope::isAdmin($request)) {
         return redirect()
             ->route('login')
-            ->with('error', 'Only System Admin can approve account requests.');
+            ->with('error', 'Only an admin can approve account requests.');
     }
 
     $target = Schema::hasTable('account_requests')
@@ -1736,6 +1812,17 @@ Route::post('/dashboard/system-admin/requests/{requestId}/approve', function (Re
     // Coordinator) is never turned into an account.
     if (! in_array($role, AccountSettings::SCHOOL_ROLES, true)) {
         return back()->with('error', 'That role is no longer part of SIGLA.');
+    }
+
+    // The section's year may have been closed since the request was filed.
+    // A new account never starts on a closed school year, so the request
+    // stays pending for the admin to decline.
+    if ($role === 'class_adviser' && ($closed = SchoolYearTransition::assignmentRefusal(
+        isset($target->institution_id) ? (int) $target->institution_id : null,
+        $target->assigned_grade_level ?? null,
+        $target->assigned_section ?? null,
+    ))) {
+        return back()->with('error', 'Not approved: '.$closed);
     }
 
     $alreadyExists = Schema::hasTable('accounts') && DB::table('accounts')
@@ -1766,7 +1853,7 @@ Route::post('/dashboard/system-admin/requests/{requestId}/approve', function (Re
         'updated_at' => now(),
     ]);
 
-    AuditTrail::record('approved', 'AccountRequest', null, "Approved account request for username '{$username}' ({$role})");
+    AuditTrail::recordForSchool(isset($target->institution_id) ? (int) $target->institution_id : null, 'approved', 'AccountRequest', null, "Approved account request for username '{$username}' ({$role})");
 
     return back()->with('success', 'Account request approved and account created.');
 })->name('dashboard.system-admin.requests.approve');
@@ -1775,7 +1862,7 @@ Route::post('/dashboard/system-admin/requests/{requestId}/decline', function (Re
     if (! AdminScope::isAdmin($request)) {
         return redirect()
             ->route('login')
-            ->with('error', 'Only System Admin can decline account requests.');
+            ->with('error', 'Only an admin can decline account requests.');
     }
 
     $target = Schema::hasTable('account_requests')
@@ -1792,7 +1879,7 @@ Route::post('/dashboard/system-admin/requests/{requestId}/decline', function (Re
         'updated_at' => now(),
     ]);
 
-    AuditTrail::record('declined', 'AccountRequest', null, "Declined account request for username '".strtolower(trim((string) ($target->username ?? '')))."'");
+    AuditTrail::recordForSchool(isset($target->institution_id) ? (int) $target->institution_id : null, 'declined', 'AccountRequest', null, "Declined account request for username '".strtolower(trim((string) ($target->username ?? '')))."'");
 
     return back()->with('success', 'Account request declined.');
 })->name('dashboard.system-admin.requests.decline');
@@ -1883,10 +1970,17 @@ Route::post('/login', function (Request $request) {
 
     // An unknown username and a wrong password read the same and take the
     // same time, so the form cannot be used to find out who has an account.
+    // A failed attempt is filed under the school whose account was tried — or
+    // under none when the username is unknown or held in more than one school
+    // — never under whoever's session this browser still holds, which could
+    // put one school's username in another School Admin's audit trail.
+    $attemptedSchool = $matchingAccounts->pluck('institution_id')->filter()->map(fn ($id) => (int) $id)->unique();
+    $attemptedSchoolId = $attemptedSchool->count() === 1 ? $attemptedSchool->first() : null;
+
     if ($matchingAccounts->isEmpty()) {
         Hash::check((string) $request->input('password'), LoginThrottle::DUMMY_HASH);
         $throttle->fail();
-        AuditTrail::record('login_failed', null, null, "Failed login: username '{$username}' not found");
+        AuditTrail::recordForSchool(null, 'login_failed', null, null, "Failed login: username '{$username}' not found");
 
         return back()
             ->withInput(['email' => $request->input('email')])
@@ -1907,7 +2001,7 @@ Route::post('/login', function (Request $request) {
 
     if ($candidates->isEmpty()) {
         $throttle->fail();
-        AuditTrail::record('login_failed', null, null, "Failed login: wrong password for username '{$username}'");
+        AuditTrail::recordForSchool($attemptedSchoolId, 'login_failed', null, null, "Failed login: wrong password for username '{$username}'");
 
         return back()
             ->withInput(['email' => $request->input('email')])
@@ -1942,7 +2036,7 @@ Route::post('/login', function (Request $request) {
     // An account left holding a role SIGLA no longer has (the Nutrition
     // Coordinator) signs in to nothing.
     if (in_array($role, AccountSettings::RETIRED_ROLES, true)) {
-        AuditTrail::record('login_failed', null, null, "Refused login for '{$username}': the {$role} role is no longer part of SIGLA");
+        AuditTrail::recordForSchool(isset($account['institution_id']) ? (int) $account['institution_id'] : null, 'login_failed', null, null, "Refused login for '{$username}': the {$role} role is no longer part of SIGLA");
 
         return back()
             ->withInput(['email' => $request->input('email')])
@@ -2018,7 +2112,7 @@ Route::post('/admin-login', function (Request $request) {
         && hash_equals($expectedUsername, $validated['username'])
         && hash_equals($expectedPassword, $validated['password']);
 
-    // Not the System Admin: a School Admin's account is a row in `accounts`,
+    // Not the Super Admin: a School Admin's account is a row in `accounts`,
     // stamped with its one school. Same rules as the school sign-in: an empty
     // hash matches nothing, and an unknown username costs a hash check too, so
     // the answer and its timing do not tell who has an account.
@@ -2070,11 +2164,17 @@ Route::post('/admin-login', function (Request $request) {
 
     if (! $isSystemAdmin) {
         $throttle->fail();
-        AuditTrail::record('login_failed', null, null, "Failed System Admin login attempt for username '{$validated['username']}'");
+        // Filed under the school whose School Admin was tried, or none —
+        // never under this browser's leftover session.
+        $attemptedSchool = $schoolAdminRows->pluck('institution_id')->filter()->map(fn ($id) => (int) $id)->unique();
+        AuditTrail::recordForSchool(
+            $attemptedSchool->count() === 1 ? $attemptedSchool->first() : null,
+            'login_failed', null, null, "Failed admin sign-in attempt for username '{$validated['username']}'"
+        );
 
         return back()
             ->withInput(['username' => $validated['username']])
-            ->with('error', 'Invalid System Admin credentials.');
+            ->with('error', 'Invalid admin credentials.');
     }
 
     $throttle->clear();
@@ -2084,10 +2184,10 @@ Route::post('/admin-login', function (Request $request) {
     $request->session()->invalidate();
 
     $request->session()->put('active_role', 'system_admin');
-    $request->session()->put('active_name', 'System Admin');
+    $request->session()->put('active_name', 'Super Admin');
     $request->session()->put('active_username', $validated['username']);
 
-    AuditTrail::record('login', null, null, 'System Admin logged in');
+    AuditTrail::record('login', null, null, 'Super Admin logged in');
 
     return redirect()->route('dashboard.system-admin');
 })->name('admin.login.submit');

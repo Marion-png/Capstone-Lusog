@@ -75,7 +75,7 @@ class CreateSchoolAdmin extends Command
             'updated_at' => now(),
         ]);
 
-        AuditTrail::record('created', 'Account', null, "Console created account '{$username}' (school_admin) for {$institution->name}");
+        AuditTrail::recordForSchool((int) $institution->id, 'created', 'Account', null, "Console created account '{$username}' (school_admin) for {$institution->name}");
 
         $this->info("School Admin created for {$institution->name} (institution #{$institution->id}).");
         $this->line("  Username: {$username}");

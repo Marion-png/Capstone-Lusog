@@ -1,5 +1,5 @@
 /* ══════════════════════════════════════════════════════════════════════
-   System Admin — Control Center, Audit Trail
+   Super Admin and School Admin — Control Center, Audit Trail
    ──────────────────────────────────────────────────────────────────────
    Page-specific styles only. Tokens, shell, KPI cards, buttons, inputs,
    tables, the .badge status scale and the flash components come from
@@ -33,6 +33,29 @@
 .sa-meta .sa-sep { color: var(--lg-border-strong); margin: 0 8px; }
 .sa-actions { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; flex: 0 0 auto; margin-left: auto; }
 .sa-actions .btn { white-space: nowrap; }
+
+/* ══ School filter (Super Admin) ════════════════════════════════════
+   One link per school in use, the chosen one filled. Links rather than a
+   select, so choosing a school is one click and needs no script. ══ */
+
+.sa-school-filter { display: flex; flex-wrap: wrap; gap: 8px; }
+.sa-school-chip {
+	display: inline-flex;
+	align-items: center;
+	padding: 7px 14px;
+	border: 1px solid var(--lg-border-strong);
+	border-radius: 999px;
+	background: var(--lg-card);
+	color: var(--lg-ink);
+	font-size: .78rem;
+	font-weight: 600;
+	line-height: 1.3;
+	text-decoration: none;
+	transition: background-color .16s ease, border-color .16s ease, color .16s ease;
+}
+.sa-school-chip:hover { background: var(--lg-mint); border-color: var(--lg-emerald); }
+.sa-school-chip:focus-visible { outline: none; box-shadow: var(--lg-focus); }
+.sa-school-chip.is-active { background: var(--lg-emerald); border-color: var(--lg-emerald); color: #fff; }
 
 /* ══ Sections ═══════════════════════════════════════════════════════
    A heading above a table card, never a heading inside one: the theme's
@@ -151,6 +174,13 @@
 .sa-calendar-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1.1fr) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.5fr); }
 .sa-calendar-table form { display: inline; margin: 0; }
 
+/* ══ School Admins (Super Admin) ════════════════════════════════════
+   Who administers each school, then the form that appoints one. ══ */
+
+.sa-admins-table form { display: inline; margin: 0; }
+.sa-appoint { margin-top: 16px; }
+.sa-appoint-grid { grid-template-columns: minmax(0, 2fr) minmax(0, 1.4fr) minmax(0, 1.2fr) minmax(0, 1.2fr); }
+
 /* ══ Audit trail ════════════════════════════════════════════════════ */
 
 .sa-audit-table th, .sa-audit-table td { vertical-align: top; }
@@ -262,7 +292,8 @@
 @media (max-width: 1100px) {
 	.sa-policy-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 	/* Too narrow for a school's full name in a third of the row. */
-	.sa-calendar-grid > .sa-field:first-child { grid-column: 1 / -1; }
+	.sa-calendar-grid > .sa-field:first-child,
+	.sa-appoint-grid > .sa-field:first-child { grid-column: 1 / -1; }
 }
 @media (max-width: 900px) {
 	.sa-actions { width: 100%; margin-left: 0; }

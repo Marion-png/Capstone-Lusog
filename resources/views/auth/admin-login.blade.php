@@ -6,7 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="#126B3A">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
-    <title>System Admin Access - SIGLA</title>
+    <title>Admin Access - SIGLA</title>
     {{-- The product's two faces: DM Serif Display for the title, Inter for
          everything else — the same pair the sign-in page and every
          dashboard use, so this screen reads as the same system. --}}
@@ -246,7 +246,7 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
             Restricted access
         </div>
-        <h1>System Admin <span>Access</span></h1>
+        <h1>Admin <span>Access</span></h1>
         <p class="lede">Platform administration for SIGLA.</p>
 
         @if (session('error'))
@@ -268,7 +268,7 @@
                 <input id="admin_password" class="control" name="password" type="password" required>
             </div>
             <div class="actions">
-                <button type="submit" class="btn btn-primary">Sign in as System Admin</button>
+                <button type="submit" class="btn btn-primary">Sign in</button>
                 <a href="{{ route('login') }}" class="btn btn-secondary">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
                     Back

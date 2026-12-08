@@ -1,5 +1,5 @@
 {{--
-    Shared System Admin sidebar. Same panel as every other role's rail
+    Shared admin sidebar (Super Admin and School Admin). Same panel as every other role's rail
     (resources/css/role-sidebar.css, .asb-*) so the colorway and layout match
     the School Head / Feeding Coordinator side. Pass $active to highlight the
     current item: 'dashboard' | 'audit'.
@@ -13,7 +13,8 @@
 --}}
 @php
     $active = $active ?? 'dashboard';
-    $saName = trim((string) session('active_name', 'System Admin')) ?: 'System Admin';
+    $saName = trim((string) session('active_name', 'Super Admin')) ?: 'Super Admin';
+    $saIsSchoolAdmin = session('active_role') === 'school_admin';
     $saInitials = collect(preg_split('/\s+/', $saName))
         ->filter()
         ->map(fn ($part) => strtoupper(substr($part, 0, 1)))
@@ -47,6 +48,12 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span class="asb-link-text">Accounts</span>
         </a>
+        @unless ($saIsSchoolAdmin)
+            <a href="{{ $saJump('school-admins') }}" class="asb-link" title="School Admins">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="10" r="2.5"/><path d="M8.5 16a3.5 3.5 0 0 1 7 0"/></svg>
+                <span class="asb-link-text">School Admins</span>
+            </a>
+        @endunless
         <a href="{{ $saJump('feeding-policy') }}" class="asb-link" title="Feeding Policy">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
             <span class="asb-link-text">Feeding Policy</span>
@@ -73,7 +80,7 @@
         <div class="asb-avatar">{{ $saInitials ?: 'SA' }}</div>
         <div class="asb-user-meta">
             <div class="asb-user-name">{{ $saName }}</div>
-            <div class="asb-user-role">{{ session('active_role') === 'school_admin' ? 'School Admin' : 'Platform Control' }}</div>
+            <div class="asb-user-role">{{ $saIsSchoolAdmin ? 'School Admin' : 'All schools' }}</div>
         </div>
         {{-- Signing out changes state, so it posts a CSRF-protected form
              rather than following a link. --}}
