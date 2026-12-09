@@ -9,6 +9,7 @@ use App\Models\StudentHealthRecord;
 use App\Support\AuditTrail;
 use App\Support\ConsentReviewLog;
 use App\Support\QualityMeasures;
+use Carbon\CarbonImmutable;
 use Illuminate\Encryption\Encrypter;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
@@ -140,6 +141,39 @@ class QualityMeasuresTest extends TestCase
         $this->assertSame(0, $after['altered']);
         $this->assertSame(0, $after['missing_ids']);
         $this->assertNotNull($after['first_entry']);
+    }
+
+    /**
+     * SAc-1-G: an entry naming nobody can never be rewritten, so the measure
+     * also counts from a date on and says when the last such entry was made.
+     */
+    #[Test]
+    public function audit_attribution_is_also_counted_from_a_date_on(): void
+    {
+        // setUp's own writes come from the console, so they name it.
+        $since = CarbonImmutable::parse('2026-12-09', 'Asia/Manila')->startOfDay();
+        $before = QualityMeasures::auditTrail($since);
+        $this->assertNull($before['last_unattributed']);
+
+        $entry = fn (string $at, ?string $role) => AuditLog::create([
+            'actor_role' => $role, 'action' => 'updated', 'subject_type' => 'Account', 'created_at' => $at,
+        ]);
+        $entry('2026-11-02 14:44:00', null);
+        $entry('2026-12-08 12:07:00', null);
+        $entry('2026-12-09 01:00:00', 'console');
+        $entry('2026-12-09 02:00:00', 'school_nurse');
+
+        $audit = QualityMeasures::auditTrail($since);
+
+        $this->assertSame($before['since_entries'] + 2, $audit['since_entries']);
+        $this->assertSame($before['since_attributed'] + 2, $audit['since_attributed']);
+        $this->assertSame($audit['since_entries'], $audit['since_attributed']);
+        $this->assertStringStartsWith('2026-12-08T12:07:00', $audit['last_unattributed']);
+        $this->assertSame($audit['entries'] - 2, $audit['attributed']);
+
+        $this->artisan('quality:measure', ['--only' => ['audit'], '--since' => '2026-12-09'])
+            ->expectsOutputToContain('Newest entry naming nobody: 2026-12-08T12:07:00')
+            ->assertSuccessful();
     }
 
     #[Test]

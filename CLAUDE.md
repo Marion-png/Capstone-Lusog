@@ -84,7 +84,7 @@ The database is the source of truth; `session('school_health_card_records')` is 
 
 ### Audit trail (invariant)
 
-- Models holding personal data use the `App\Models\Concerns\Auditable` trait; any new such model must add it. Writes that bypass Eloquent call `App\Support\AuditTrail::record()`.
+- Models holding personal data use the `App\Models\Concerns\Auditable` trait; any new such model must add it. Writes that bypass Eloquent call `App\Support\AuditTrail::record()`. A write from the server console names itself (role `console`, the command's name, never its arguments).
 - `AuditSensitiveAccess` logs sensitive reads; add new sensitive URL prefixes to `SENSITIVE_PATTERNS` (no-PII polling endpoints go in its exemptions).
 - `audit_logs` is append-only and enforced by triggers and an HMAC seal. **Never update or delete audit rows, and never clear them in a test** — count from a baseline. `AuditTrailTest` and `AuditLogImmutabilityTest` guard this.
 

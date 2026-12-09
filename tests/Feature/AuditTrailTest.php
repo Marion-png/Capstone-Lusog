@@ -136,6 +136,60 @@ class AuditTrailTest extends TestCase
         $this->assertSame(1, AuditLog::where('action', 'login')->count());
     }
 
+    /**
+     * SAc-1-G: a write made by a command on the server has no signed-in user.
+     * It names the console and the command, never the command's arguments
+     * (one can be a password), and not the stand-in request's address.
+     *
+     * @test
+     */
+    public function a_write_from_the_server_console_names_the_command_that_made_it(): void
+    {
+        $argv = $_SERVER['argv'] ?? null;
+        $_SERVER['argv'] = ['artisan', '--no-interaction', 'accounts:create-school-admin', 'Sta. Ana', '--password=Invented-4821'];
+
+        try {
+            StudentHealthRecord::create([
+                'school_year' => StudentHealthRecord::currentSchoolYear(),
+                'institution_id' => $this->institution->id,
+                'student_id' => '900000000091',
+                'student_name' => 'Bautista, Lorna T.',
+                'section' => 'Grade 1 / Sampaguita',
+            ]);
+        } finally {
+            $_SERVER['argv'] = $argv;
+        }
+
+        $log = AuditLog::where('action', 'created')->where('subject_type', 'StudentHealthRecord')->latest('id')->first();
+
+        $this->assertNotNull($log);
+        $this->assertSame('console', $log->actor_role);
+        $this->assertSame('Server console: php artisan accounts:create-school-admin', $log->actor_name);
+        $this->assertNull($log->actor_username);
+        $this->assertNull($log->http_method);
+        $this->assertNull($log->url);
+        $this->assertNull($log->ip_address);
+        $this->assertSame('sealed', $log->sealStatus());
+        $this->assertStringNotContainsString('Invented-4821', json_encode($log->getAttributes()));
+    }
+
+    /** @test */
+    public function a_page_request_is_never_taken_for_the_console(): void
+    {
+        $this->post('/login', ['email' => 'nobody.here', 'password' => 'wrong']);
+
+        $log = AuditLog::where('action', 'login_failed')->latest('id')->first();
+
+        $this->assertNotNull($log);
+        $this->assertSame('guest', $log->actor_role);
+        $this->assertSame('POST', $log->http_method);
+        $this->assertStringContainsString('/login', (string) $log->url);
+        $this->assertNotNull($log->ip_address);
+
+        $this->withSession($this->adviserSession())->get('/dashboard/class-adviser');
+        $this->assertSame('class_adviser', AuditLog::where('action', 'viewed')->latest('id')->value('actor_role'));
+    }
+
     /** @test */
     public function only_the_system_admin_can_open_the_audit_trail_viewer(): void
     {

@@ -7,6 +7,7 @@ use App\Casts\EncryptedBoolean;
 use App\Casts\EncryptedString;
 use App\Models\AuditLog;
 use App\Models\ParentalConsentForm;
+use Carbon\CarbonInterface;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Crypt;
@@ -198,19 +199,24 @@ final class QualityMeasures
      *    counts it.
      *  - **Attribution:** the share of entries that name who acted (a username
      *    or a role). A failed sign-in by an unknown name is still attributed to
-     *    the name typed, so an entry naming nobody is a gap in the trail.
+     *    the name typed, so an entry naming nobody is a gap in the trail. A
+     *    command on the server names itself (AuditTrail::CONSOLE_ROLE); the
+     *    entries written before it did can never be rewritten, so $since also
+     *    counts the entries made from that moment on, and the newest entry
+     *    naming nobody is given so the reader can see where the gap ends.
      *  - **Retention:** how far back the trail reaches, and how many ids are
      *    missing between the first and the last. Triggers refuse a DELETE, so a
      *    missing id is a write that was rolled back, not an entry removed — the
      *    figure is there so that claim can be checked, not assumed.
      *
-     * @return array{entries: int, sealed: int, altered: int, unsealed: int, attributed: int, first_entry: string|null, last_entry: string|null, missing_ids: int}
+     * @return array{entries: int, sealed: int, altered: int, unsealed: int, attributed: int, first_entry: string|null, last_entry: string|null, missing_ids: int, last_unattributed: string|null, since: string|null, since_entries: int, since_attributed: int}
      */
-    public static function auditTrail(): array
+    public static function auditTrail(?CarbonInterface $since = null): array
     {
         $result = [
             'entries' => 0, 'sealed' => 0, 'altered' => 0, 'unsealed' => 0, 'attributed' => 0,
-            'first_entry' => null, 'last_entry' => null, 'missing_ids' => 0,
+            'first_entry' => null, 'last_entry' => null, 'missing_ids' => 0, 'last_unattributed' => null,
+            'since' => $since?->toIso8601String(), 'since_entries' => 0, 'since_attributed' => 0,
         ];
 
         if (! SchemaCache::hasTable('audit_logs')) {
@@ -226,12 +232,21 @@ final class QualityMeasures
         $result['last_entry'] = $span->last_at !== null ? (string) $span->last_at : null;
         $result['missing_ids'] = $span->entries > 0 ? ((int) $span->last_id - (int) $span->first_id + 1) - (int) $span->entries : 0;
 
-        AuditLog::query()->chunkById(self::CHUNK, function ($logs) use (&$result): void {
+        AuditLog::query()->chunkById(self::CHUNK, function ($logs) use (&$result, $since): void {
             foreach ($logs as $log) {
                 $result[AuditSeal::status($log)]++;
+                $attributed = filled($log->actor_username) || filled($log->actor_role);
+                $at = $log->created_at;
 
-                if (filled($log->actor_username) || filled($log->actor_role)) {
+                if ($attributed) {
                     $result['attributed']++;
+                } elseif ($at !== null && ($result['last_unattributed'] === null || $at->greaterThan($result['last_unattributed']))) {
+                    $result['last_unattributed'] = $at->toIso8601String();
+                }
+
+                if ($since !== null && $at !== null && $at->greaterThanOrEqualTo($since)) {
+                    $result['since_entries']++;
+                    $result['since_attributed'] += $attributed ? 1 : 0;
                 }
             }
         });

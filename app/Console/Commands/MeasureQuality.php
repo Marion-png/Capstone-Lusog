@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Support\QualityMeasures;
 use App\Support\SchoolClock;
+use Carbon\CarbonImmutable;
 use Illuminate\Console\Command;
 
 /**
@@ -13,6 +14,7 @@ use Illuminate\Console\Command;
  *
  *   php artisan quality:measure
  *   php artisan quality:measure --json=storage/app/quality/2026-12-01.json
+ *   php artisan quality:measure --only=audit --since=2026-12-09
  *
  * Exit code 1 when a measure that must be perfect is not: a plaintext value in
  * an encrypted column (personal data readable by anyone with the database), an
@@ -25,6 +27,7 @@ class MeasureQuality extends Command
 {
     protected $signature = 'quality:measure
         {--only=* : vlm, encryption, audit or credentials (default: all four)}
+        {--since= : Also count the audit entries made from this school date on (YYYY-MM-DD)}
         {--json= : Also write the results to this file}';
 
     protected $description = 'Compute the ISO/IEC 25010 quality measures the database holds (read-only)';
@@ -76,7 +79,10 @@ class MeasureQuality extends Command
         }
 
         if (in_array('audit', $only, true)) {
-            $results['audit'] = $audit = QualityMeasures::auditTrail();
+            $since = filled($this->option('since'))
+                ? CarbonImmutable::parse((string) $this->option('since'), (string) config('app.school_timezone'))->startOfDay()
+                : null;
+            $results['audit'] = $audit = QualityMeasures::auditTrail($since);
             $sealed = $audit['sealed'] + $audit['altered'];
             $this->section('SIn-1-G / SAc-1-G / SAc-2-S  Audit trail');
             $this->table(['Measure', 'Count', 'Ratio'], [
@@ -85,9 +91,14 @@ class MeasureQuality extends Command
                 ['Altered', $audit['altered'], ''],
                 ['Written before sealing', $audit['unsealed'], ''],
                 ['Name who acted', $audit['attributed'], $this->share($audit['attributed'], $audit['entries'])],
+                ...($since === null ? [] : [
+                    ['Entries from '.$since->toDateString(), $audit['since_entries'], ''],
+                    ['  of which name who acted', $audit['since_attributed'], $this->share($audit['since_attributed'], $audit['since_entries'])],
+                ]),
                 ['Ids missing between first and last', $audit['missing_ids'], ''],
             ]);
             $this->line(sprintf('  Kept from %s to %s.', $audit['first_entry'] ?? '—', $audit['last_entry'] ?? '—'));
+            $this->line(sprintf('  Newest entry naming nobody: %s.', $audit['last_unattributed'] ?? 'none'));
             $failed = $failed || $audit['altered'] > 0;
         }
 
