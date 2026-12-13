@@ -323,7 +323,13 @@ The review log counts how often an adviser kept the reader's proposal. It treats
    - each allergy and illness row ticked, with and without details
    - neat and untidy handwriting, and light pencil
    - a photo turned sideways, a blurred photo, a sheet for a different learner, and a sheet dated in another school year
-2. **Write the answer key first.** Photograph each sheet into one folder, such as `storage/app/vlm-benchmark/`. Then copy `docs/vlm-benchmark/answers.example.json` into it as `answers.json`, and fill in one entry per photo: the answer, each allergy box, each written line exactly as written, whether it is signed, and any defect planted on purpose.
+2. **Write the answer key first.** Photograph each sheet into one folder, such as `storage/app/vlm-benchmark/`. Then copy `docs/vlm-benchmark/answers.example.json` into it as `answers.json`, and fill in one entry per photo: the answer, each allergy box, each written line exactly as written, whether it is signed, and any defect planted on purpose. Then check the key against the template and the folder, which reads nothing:
+
+   ```bash
+   php artisan quality:vlm-benchmark storage/app/vlm-benchmark --check
+   ```
+
+   It lists every problem: a photo with no entry or an entry with no photo, an unknown field, a box not written `yes` / `no`, a `wrong_learner` sheet with no `learner`, an `other_year` sheet with no `school_year`. A full run makes the same check first and reads nothing until the key passes.
 3. **Read and score:**
 
    ```bash
@@ -333,6 +339,7 @@ The review log counts how often an adviser kept the reader's proposal. It treats
    - The reader's quota is 20 requests a day per model, and each sheet is read twice, so `--limit=10` reads 10 new sheets.
    - Every reading is kept in `readings/` beside the photos, and no sheet is ever read twice. Run the same command each day until the report says nothing is left to read. `--score-only` re-scores what has been read without reading anything new.
    - The command sends the reader the whole sheet only. The Upload dialog also sends close-ups cut in the browser, which the server can't cut, so these figures are the **lowest** accuracy an adviser would see.
+   - Each reading keeps Gemini's own token count for its requests (prompt, thinking, answer) and the model that answered. The report gives the mean per request, from which the cost of a paid key follows.
 4. **Measure** (the command prints all of these, and lists every value it got wrong and whether the adviser would have been shown it):
 
 | Measure | Formula | Proposed target |

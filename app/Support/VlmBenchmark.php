@@ -47,6 +47,32 @@ final class VlmBenchmark
     /** Defects a test sheet can carry on purpose, and the reading that shows it was caught. */
     public const DEFECTS = ['wrong_learner', 'other_year', 'sideways', 'unreadable'];
 
+    /** The defects whose sheet is scored on being caught alone: its values were never meant to be read. */
+    public const UNREAD_DEFECTS = ['wrong_learner', 'sideways', 'unreadable'];
+
+    /** The answers a key can give, as ConsentFormScanner names them. */
+    public const ANSWERS = [
+        ConsentFormScanner::ANSWER_FULL,
+        ConsentFormScanner::ANSWER_PARTIAL,
+        ConsentFormScanner::ANSWER_REFUSED,
+        ConsentFormScanner::ANSWER_NONE_MARKED,
+        ConsentFormScanner::ANSWER_MULTIPLE_MARKED,
+    ];
+
+    /** The photos the reader takes (ConsentFormScanner::mediaType()). */
+    public const PHOTO_TYPES = ['jpg', 'jpeg', 'png', 'webp'];
+
+    /** Files that are photos the reader does not take: a phone's HEIC, a scanner's TIFF. */
+    private const OTHER_IMAGE_TYPES = ['heic', 'heif', 'gif', 'bmp', 'tif', 'tiff'];
+
+    /** The fields of answers.json, and of one sheet's entry in it. */
+    private const KEY_FIELDS = ['_read_me', 'school_year', 'forms'];
+
+    private const ENTRY_FIELDS = ['answer', 'consent_boxes', 'allergy_boxes', 'written', 'signature_present', 'learner', 'defect'];
+
+    /** How a box is written in the key. Anything else ("Yes", "x") would silently count as not ticked. */
+    private const BOX_VALUES = ['yes', 'no', true, false];
+
     /** How each answer is ticked, by consent box. */
     private const BOXES_FOR_ANSWER = [
         ConsentFormScanner::ANSWER_FULL => [HealthConsentForm::CONSENT_ALL => 'yes', HealthConsentForm::CONSENT_SPECIFIC => 'no', HealthConsentForm::CONSENT_DENY => 'no'],
@@ -74,7 +100,7 @@ final class VlmBenchmark
 
         // Another learner's sheet, one turned on its side and one nobody could
         // read are there to be caught; their values were never meant to be read.
-        if (in_array($defect, ['wrong_learner', 'sideways', 'unreadable'], true)) {
+        if (in_array($defect, self::UNREAD_DEFECTS, true)) {
             return ['defect' => $defect, 'defect_caught' => $caught, 'items' => []];
         }
 
@@ -190,6 +216,226 @@ final class VlmBenchmark
             'defects' => $defects + ['rate' => QualityMeasures::percent($defects['caught'], $defects['planted'])],
             'turnaround_seconds' => $seconds === [] ? null : ['mean' => round(array_sum($seconds) / count($seconds), 1), 'max' => round(max($seconds), 1)],
         ];
+    }
+
+    /**
+     * What is wrong with an answer key, found before a single sheet is read.
+     *
+     * Every sheet read spends the reader's daily allowance, and a key that is
+     * wrong scores it wrongly without saying so: a box written "Yes" counts as
+     * not ticked, a misspelt field is never scored, a wrong-learner sheet with
+     * no learner can never be caught. So the key is held to the template
+     * (docs/vlm-benchmark/answers.example.json), and the folder to the key:
+     * every photo has an entry, and every entry a photo.
+     *
+     * @param  array<mixed>  $key  answers.json, decoded
+     * @param  list<string>  $files  the names of the files in its folder
+     * @return list<string> one sentence per problem; empty when the key is fit to read against
+     */
+    public static function keyProblems(array $key, array $files): array
+    {
+        $problems = [];
+
+        foreach (array_diff(array_keys($key), self::KEY_FIELDS) as $field) {
+            $problems[] = "answers.json: unknown field \"{$field}\" (it holds school_year and forms).";
+        }
+
+        $forms = $key['forms'] ?? null;
+
+        if (! is_array($forms) || $forms === [] || array_is_list($forms)) {
+            return [...$problems, 'answers.json: "forms" must hold one entry per photo, by file name.'];
+        }
+
+        $year = $key['school_year'] ?? null;
+        $hasYear = is_string($year) && preg_match('/^(\d{4})-(\d{4})$/', $year, $m) === 1 && (int) $m[2] === (int) $m[1] + 1;
+
+        if ($year !== null && ! $hasYear) {
+            $problems[] = 'answers.json: "school_year" must read like 2026-2027.';
+        }
+
+        foreach ($forms as $photo => $entry) {
+            $photo = (string) $photo;
+
+            if (! in_array($photo, $files, true)) {
+                $problems[] = "{$photo}: no file by this name in the folder (the name must match exactly, capitals and extension included).";
+            } elseif (! in_array(self::extension($photo), self::PHOTO_TYPES, true)) {
+                $problems[] = "{$photo}: the reader takes JPG, PNG or WebP photos only.";
+            }
+
+            foreach (self::entryProblems($entry, $hasYear) as $problem) {
+                $problems[] = "{$photo}: {$problem}";
+            }
+        }
+
+        foreach ($files as $file) {
+            if (! array_key_exists($file, $forms) && in_array(self::extension($file), [...self::PHOTO_TYPES, ...self::OTHER_IMAGE_TYPES], true)) {
+                $problems[] = "{$file}: a photo in the folder with no entry in answers.json.";
+            }
+        }
+
+        return $problems;
+    }
+
+    /**
+     * Gemini's own count of the tokens each request took, summed and averaged:
+     * what a paid key would be billed for. Thinking is billed as output.
+     *
+     * @param  list<array{model?: string, prompt_tokens?: int, thinking_tokens?: int, output_tokens?: int, total_tokens?: int}>  $requests
+     * @return array{requests: int, models: list<string>, mean: array<string, float>, sum: array<string, int>}|null
+     */
+    public static function usage(array $requests): ?array
+    {
+        if ($requests === []) {
+            return null;
+        }
+
+        $sum = ['prompt_tokens' => 0, 'thinking_tokens' => 0, 'output_tokens' => 0, 'total_tokens' => 0];
+
+        foreach ($requests as $request) {
+            foreach ($sum as $measure => $_) {
+                $sum[$measure] += (int) ($request[$measure] ?? 0);
+            }
+        }
+
+        return [
+            'requests' => count($requests),
+            'models' => array_values(array_unique(array_filter(array_map(fn (array $request): string => (string) ($request['model'] ?? ''), $requests)))),
+            'mean' => array_map(fn (int $total): float => round($total / count($requests), 1), $sum),
+            'sum' => $sum,
+        ];
+    }
+
+    /**
+     * What is wrong with one sheet's entry.
+     *
+     * @return list<string>
+     */
+    private static function entryProblems(mixed $entry, bool $hasYear): array
+    {
+        if (! is_array($entry) || ($entry !== [] && array_is_list($entry))) {
+            return ['the entry must be an object of fields.'];
+        }
+
+        $problems = [];
+
+        foreach (array_diff(array_keys($entry), self::ENTRY_FIELDS) as $field) {
+            $problems[] = "unknown field \"{$field}\" (expected ".implode(', ', self::ENTRY_FIELDS).').';
+        }
+
+        $defect = $entry['defect'] ?? null;
+        $answer = $entry['answer'] ?? null;
+
+        if ($defect !== null && ! in_array($defect, self::DEFECTS, true)) {
+            $problems[] = '"defect" must be one of '.implode(', ', self::DEFECTS).'.';
+        }
+
+        if ($answer !== null && ! in_array($answer, self::ANSWERS, true)) {
+            $problems[] = '"answer" must be one of '.implode(', ', self::ANSWERS).'.';
+        }
+
+        if ($answer === null && ! in_array($defect, self::UNREAD_DEFECTS, true)) {
+            $problems[] = 'no "answer" (only a wrong_learner, sideways or unreadable sheet goes without one).';
+        }
+
+        $problems = [
+            ...$problems,
+            ...self::boxProblems($entry, 'consent_boxes', array_keys(ConsentFormScanner::CONSENT_BOXES)),
+            ...self::boxProblems($entry, 'allergy_boxes', array_keys(ConsentFormScanner::ALLERGY_BOXES)),
+        ];
+
+        $consentBoxes = is_array($entry['consent_boxes'] ?? null) ? $entry['consent_boxes'] : null;
+
+        if ($answer === ConsentFormScanner::ANSWER_MULTIPLE_MARKED) {
+            $ticked = $consentBoxes === null ? 0 : count(array_filter($consentBoxes, fn (mixed $tick): bool => in_array($tick, ['yes', true], true)));
+
+            if ($ticked < 2) {
+                $problems[] = 'a multiple_marked answer needs "consent_boxes" with at least two boxes "yes".';
+            }
+        } elseif ($consentBoxes !== null && isset(self::BOXES_FOR_ANSWER[$answer ?? ''])) {
+            foreach ($consentBoxes as $box => $tick) {
+                $expected = self::BOXES_FOR_ANSWER[$answer][$box] ?? null;
+
+                if ($expected !== null && in_array($tick, self::BOX_VALUES, true) && self::tick($tick) !== $expected) {
+                    $problems[] = "\"consent_boxes\" disagree with the answer \"{$answer}\".";
+
+                    break;
+                }
+            }
+        }
+
+        if (array_key_exists('written', $entry)) {
+            $written = $entry['written'];
+
+            if (! is_array($written) || ($written !== [] && array_is_list($written))) {
+                $problems[] = '"written" must name each line.';
+            } else {
+                foreach ($written as $line => $text) {
+                    if (! array_key_exists($line, ConsentFormScanner::WRITTEN_FIELDS)) {
+                        $problems[] = "\"written\" has an unknown line \"{$line}\" (expected ".implode(', ', array_keys(ConsentFormScanner::WRITTEN_FIELDS)).').';
+                    } elseif (! is_string($text)) {
+                        $problems[] = "\"written\".{$line} must be the words as written, \"\" when blank.";
+                    }
+                }
+            }
+        }
+
+        if (array_key_exists('signature_present', $entry) && ! is_bool($entry['signature_present'])) {
+            $problems[] = '"signature_present" must be true or false.';
+        }
+
+        if (array_key_exists('learner', $entry)) {
+            $learner = $entry['learner'];
+            $named = fn (string $part): bool => is_array($learner) && is_string($learner[$part] ?? null) && trim($learner[$part]) !== '';
+
+            if (! $named('first_name') || ! $named('last_name')) {
+                $problems[] = '"learner" needs a first_name and a last_name.';
+            }
+        } elseif ($defect === 'wrong_learner') {
+            $problems[] = 'a wrong_learner sheet needs the "learner" it is being filed for, or it can never be caught.';
+        }
+
+        if ($defect === 'other_year' && ! $hasYear) {
+            $problems[] = 'an other_year sheet needs "school_year" in answers.json, or it can never be caught.';
+        }
+
+        return $problems;
+    }
+
+    /**
+     * What is wrong with one group of boxes in an entry.
+     *
+     * @param  array<mixed>  $entry
+     * @param  list<string>  $boxes  the boxes the group has on the sheet
+     * @return list<string>
+     */
+    private static function boxProblems(array $entry, string $field, array $boxes): array
+    {
+        if (! array_key_exists($field, $entry)) {
+            return [];
+        }
+
+        $given = $entry[$field];
+
+        if (! is_array($given) || ($given !== [] && array_is_list($given))) {
+            return ["\"{$field}\" must name each box."];
+        }
+
+        $problems = [];
+
+        foreach ($given as $box => $tick) {
+            if (! in_array((string) $box, $boxes, true)) {
+                $problems[] = "\"{$field}\" has an unknown box \"{$box}\" (expected ".implode(', ', $boxes).').';
+            } elseif (! in_array($tick, self::BOX_VALUES, true)) {
+                $problems[] = "\"{$field}\".{$box} must be \"yes\" or \"no\".";
+            }
+        }
+
+        return $problems;
+    }
+
+    private static function extension(string $file): string
+    {
+        return strtolower(pathinfo($file, PATHINFO_EXTENSION));
     }
 
     /**
