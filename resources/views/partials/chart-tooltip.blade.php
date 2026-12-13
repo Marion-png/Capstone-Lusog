@@ -87,7 +87,7 @@
 		<span class="chart-tip-body" data-tip-body></span>
 	</div>
 
-	<script>
+	<script @nonce>
 	(() => {
 		const tip = document.getElementById('chartTip');
 		if (!tip) return;

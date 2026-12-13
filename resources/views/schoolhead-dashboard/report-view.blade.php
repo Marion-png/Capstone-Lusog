@@ -5,11 +5,9 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="csrf-token" content="{{ csrf_token() }}">
 	<title>{{ $reportLabel }} - School Head - SIGLA</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
-	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-	<script>document.documentElement.classList.add('js');</script>
+	<link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
+	<script @nonce>document.documentElement.classList.add('js');</script>
 	{{-- Shared LUSOG system, this role's sheet, then the DepEd form facsimile —
 	     the same sheet the Feeding Coordinator's SBFP Forms page loads, so the
 	     head reads the form in the form's own register rather than a restyled
@@ -187,7 +185,7 @@
 	</div>
 </div>
 
-<script>
+<script @nonce>
 	document.getElementById('printReport')?.addEventListener('click', () => window.print());
 </script>
 {{-- The readout for the BMI charts above, and only where there are charts —

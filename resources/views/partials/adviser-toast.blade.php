@@ -23,7 +23,7 @@
         </div>
         <button type="button" class="asb-toast-close" id="asbToastClose" aria-label="Close">&times;</button>
     </div>
-    <script>
+    <script @nonce>
     (() => {
         const toast = document.getElementById('asbToast');
         if (!toast) {

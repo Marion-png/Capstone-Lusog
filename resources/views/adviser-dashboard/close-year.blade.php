@@ -6,8 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Close School Year - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
     <style>{!! file_get_contents(resource_path('css/class-adviser.css')) !!}</style>
     <style>{!! file_get_contents(resource_path('css/adviser-transition.css')) !!}</style>
     {{-- One shared palette for pages not yet on lusog-theme.css. Loaded
@@ -158,7 +157,7 @@
     </div>
 </div>
 
-<script>
+<script @nonce>
 (() => {
     document.querySelectorAll('.js-end-status').forEach((select) => {
         const cell = select.closest('tr')?.querySelector('.js-end-outcome');

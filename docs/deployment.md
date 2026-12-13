@@ -58,16 +58,22 @@ It is that default plus:
   variable — `APP_KEY` and the database password included — to anyone.
   `PublicExposureTest` fails the build if a second script appears there.
 - **Dotfiles and `build/manifest.json` answer 404.**
-- **No `X-Powered-By`** (`expose_php Off`), and `nosniff` on static files.
+- **No `X-Powered-By`** (`expose_php Off`), and `nosniff` and HSTS on static
+  files (`?Strict-Transport-Security`: only when the application has not
+  already set it, since two copies break the spec).
 - **Static files are cached by the browser**: fingerprinted `build/assets/*`
-  for a year, `images/*` for a week.
+  for a year, `images/*`, `fonts/*` and `js/*` for a week.
 - **Logs at INFO**, not Railpack's per-request DEBUG.
 - **opcache does not re-check file timestamps** — the container's code never
   changes after the build.
 
 The application adds its own headers to every response it sends
 (`App\Http\Middleware\SecurityHeaders`): nosniff, `X-Frame-Options`,
-`Referrer-Policy: same-origin`, `X-Robots-Tag: noindex`, and HSTS over HTTPS.
+`Referrer-Policy: same-origin`, `X-Robots-Tag: noindex`, HSTS over HTTPS, and a
+Content-Security-Policy: everything from this site only (`default-src 'self'`;
+the fonts and Chart.js are served from `public/`), inline scripts only with the
+response's nonce, images also from `data:`/`blob:`. Styles keep
+`'unsafe-inline'` (the pages set `style=""` throughout).
 
 ## Things that broke the first deploy
 

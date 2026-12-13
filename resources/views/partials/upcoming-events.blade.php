@@ -108,7 +108,7 @@
                                     data-evt-date="{{ $item->event_date->format('Y-m-d') }}"
                                     data-evt-category="{{ $item->category }}"
                                     data-evt-description="{{ $item->description }}">Edit</button>
-                            <form method="POST" action="{{ route('events.destroy', $item) }}" class="evt-item-delete-form" onsubmit="return confirm('Remove this event?');">
+                            <form method="POST" action="{{ route('events.destroy', $item) }}" class="evt-item-delete-form" data-page-confirm="Remove this event?">
                                 @csrf
                                 <button type="submit" class="evt-item-delete-btn">Remove</button>
                             </form>
@@ -260,7 +260,7 @@
         </div>
     </div>
 
-    <script>
+    <script @nonce>
     // Fill the edit dialog from the row before it opens. Bound on the board
     // rather than the document: the dialog controller opens on a document
     // listener, and the board's listener runs first, so the fields are filled
@@ -288,3 +288,5 @@
     })();
     </script>
 @endif
+
+@include('partials.page-actions')

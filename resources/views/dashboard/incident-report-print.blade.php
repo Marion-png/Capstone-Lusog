@@ -346,7 +346,7 @@
 </main>
 </td></tr></tbody>
 </table>
-<script>
+<script @nonce>
     // Opened on its own, it prints itself; inside the profile's print frame
     // the profile does the printing.
     if (window.self === window.top) {

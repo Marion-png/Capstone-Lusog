@@ -16,7 +16,7 @@
 @if (file_exists($sheet2Css))
     <style>{!! file_get_contents($sheet2Css) !!}</style>
 @endif
-<script>
+<script @nonce>
 window.Sheet2Render = (() => {
     const SHEET2_SYSTEMS = @json(\App\Support\Sheet2Review::SYSTEMS);
     // Each system's normal finding (the template lists it first); any other

@@ -495,7 +495,7 @@
     #consultModal #cm_photo_meta[hidden] { display: none; }
 </style>
 
-<script>
+<script @nonce>
 // Photos of the injury: name what was chosen, show it, and reveal the caption
 // only once there is a photo for it to describe.
 (() => {

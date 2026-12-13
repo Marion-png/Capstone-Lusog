@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Consent Form - {{ $detail['name'] }} - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
     @php $cfCss = resource_path('css/consent-form.css'); @endphp
     @if (file_exists($cfCss)) <style>{!! file_get_contents($cfCss) !!}</style> @endif
     <style>{!! file_get_contents(resource_path('css/consent-copy.css')) !!}</style>
@@ -136,7 +135,7 @@
     @endif
 </div>
 
-<script>
+<script @nonce>
     // Enlarge opens the full-size photo; Close, Esc or a click outside it
     // closes it. Esc on the page itself goes back to the list.
     (function () {

@@ -210,7 +210,7 @@
 }
 </style>
 
-<script>
+<script @nonce>
 (function () {
     function initDropdown(field) {
         const wrap      = field.querySelector('.sdd-wrap');

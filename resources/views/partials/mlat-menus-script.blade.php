@@ -7,7 +7,7 @@
     page includes it with its other scripts at the end of the body rather than
     in the middle of the profile card.
 --}}
-<script>
+<script @nonce>
 window.MlatMenus = (() => {
     const lists = () => Array.from(document.querySelectorAll('[data-mlat-menus] .mlat-menu-list'));
     const toggleOf = (list) => document.getElementById(list.getAttribute('aria-labelledby'));

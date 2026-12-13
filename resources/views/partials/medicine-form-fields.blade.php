@@ -126,7 +126,7 @@
     </div>
 </div>
 
-<script>
+<script @nonce>
 (() => {
     // "Paracetamol 500mg tablet" is looked up as "Paracetamol": the name
     // without its strength or form, or the generic the catalogue gives it

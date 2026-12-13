@@ -6,10 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Health Records - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <script>document.documentElement.classList.add('js');</script>
+    <link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
+    <script @nonce>document.documentElement.classList.add('js');</script>
     {{-- LUSOG order: theme, then this page's sheet, then the nurse rail. --}}
     <style>{!! file_get_contents(resource_path('css/lusog-theme.css')) !!}</style>
     @php $pageCssPath = resource_path('css/school-nurse-student-health-records.css'); @endphp
@@ -183,7 +181,7 @@
                          narrowing of this one, so it navigates. --}}
                     <form class="shr-filter-group" method="GET" action="{{ route('dashboard.student-health-records') }}" id="shrYearForm">
                         <label class="shr-filter-label" for="shrYearFilter">School Year</label>
-                        <select class="shr-select" id="shrYearFilter" name="school_year" onchange="this.form.submit()">
+                        <select class="shr-select" id="shrYearFilter" name="school_year" data-page-autosubmit>
                             @foreach ($schoolYears as $yearOption)
                                 <option value="{{ $yearOption }}" @selected($yearOption === $selectedYear)>SY {{ $yearOption }}{{ $yearOption === \App\Support\SchoolYear::current() ? ' (current)' : '' }}</option>
                             @endforeach
@@ -692,7 +690,7 @@
 {{-- The school year the page has open, for the profile's lookups that are
      tied to one (vital signs, consent, the adviser's MLHAT): empty on the
      current year, so those read what they always have. --}}
-<script>
+<script @nonce>
 window.shrYearQuery = (glue) => {
     const year = @json($isCurrentYear ? '' : $selectedYear);
     return year === '' ? '' : glue + 'school_year=' + encodeURIComponent(year);
@@ -701,7 +699,7 @@ window.shrYearQuery = (glue) => {
 @include('partials.student-documents-script')
 @include('partials.student-incidents-script')
 
-<script>
+<script @nonce>
 (() => {
     const backdrop = document.getElementById('profileBackdrop');
     const rows = Array.from(document.querySelectorAll('.js-record-row'));
@@ -1964,7 +1962,7 @@ window.shrYearQuery = (glue) => {
 {{-- Vital signs: this role records them, and the class adviser reads them.
      Written through student-vitals.store, the one endpoint that touches
      these three fields — the adviser's save ignores them entirely. --}}
-<script>
+<script @nonce>
 (() => {
     const section = document.getElementById('vitalsSection');
     if (!section) return;
@@ -2132,7 +2130,7 @@ window.shrYearQuery = (glue) => {
 })();
 </script>
 {{-- Learner photo, read-only for this role. --}}
-<script>
+<script @nonce>
 (() => {
     const img = document.getElementById('pAvatarPhoto');
     const blank = document.getElementById('pAvatarPlaceholder');
@@ -2170,5 +2168,6 @@ window.shrYearQuery = (glue) => {
 })();
 </script>
 @include('partials.workspace-live')
+@include('partials.page-actions')
 </body>
 </html>

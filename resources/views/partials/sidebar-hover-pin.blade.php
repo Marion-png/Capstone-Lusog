@@ -11,7 +11,7 @@
 <style>
     .sidebar.sb-no-anim, .sidebar.sb-no-anim *, .sidebar.sb-no-anim ~ .main { transition: none !important; }
 </style>
-<script>
+<script @nonce>
 (function () {
     var sb = document.querySelector('.sidebar');
     if (!sb || !window.sessionStorage) return;

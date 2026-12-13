@@ -884,7 +884,9 @@ class AdviserConsentPageTest extends TestCase
         // The summary is a reading: no field, no checkbox, no Mark all —
         // only Back to Edit and Confirm & Upload.
         $start = strpos($html, 'id="pcConfirmModal"');
-        $summary = substr($html, $start, strpos($html, '<script>', $start) - $start);
+        $end = strpos($html, '<script nonce=', $start);
+        $this->assertNotFalse($end);
+        $summary = substr($html, $start, $end - $start);
         $this->assertStringNotContainsString('<input', $summary);
         $this->assertStringNotContainsString('<select', $summary);
         $this->assertStringNotContainsString('<textarea', $summary);

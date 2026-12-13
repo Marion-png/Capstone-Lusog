@@ -6,9 +6,7 @@
     <meta name="theme-color" content="#14532D">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Terms of Service - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 

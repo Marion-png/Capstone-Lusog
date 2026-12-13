@@ -73,7 +73,7 @@
 	html aside[data-rail], html .rail-scrim { transition: none !important; }
 }
 </style>
-<script>
+<script @nonce>
 (function () {
 	var root = document.documentElement;
 	var narrow = window.matchMedia('(max-width: 900px)');

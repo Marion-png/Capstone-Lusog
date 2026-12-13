@@ -209,7 +209,7 @@
     }
 </style>
 
-<script>
+<script @nonce>
 document.addEventListener('DOMContentLoaded', function() {
     document.querySelectorAll('.condition-search-field').forEach(function(field) {
         const input = field.querySelector('.condition-search-input');

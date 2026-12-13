@@ -109,7 +109,7 @@
             @endforeach
         </tbody>
     </table>
-    <script>
+    <script @nonce>
         // In the profile's print frame the profile calls print; opened on its
         // own, the page does.
         const viewing = @json($viewing);

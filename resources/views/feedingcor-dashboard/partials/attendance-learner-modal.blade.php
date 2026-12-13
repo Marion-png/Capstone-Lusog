@@ -80,7 +80,7 @@
 		</footer>
 	</div>
 </div>
-<script>
+<script @nonce>
 (() => {
 	const backdrop = document.getElementById('learnerBackdrop');
 	if (!backdrop) {

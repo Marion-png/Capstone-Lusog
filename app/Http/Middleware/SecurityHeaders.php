@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Vite;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -18,6 +19,10 @@ class SecurityHeaders
 {
     public function handle(Request $request, Closure $next): Response
     {
+        // A new nonce for every response, set before the page renders: each
+        // inline <script> prints it (@nonce), and only those scripts run.
+        $nonce = Vite::useCspNonce();
+
         $response = $next($request);
 
         // A file is only ever read as the type it was sent as, so an uploaded
@@ -27,20 +32,33 @@ class SecurityHeaders
         // Same-origin framing (a document preview, a print frame) still works.
         $response->headers->set('X-Frame-Options', 'SAMEORIGIN');
         // URLs here carry record ids. They are sent in full within the app
-        // and not at all to another site (the font host included).
+        // and not at all to another site.
         $response->headers->set('Referrer-Policy', 'same-origin');
         $response->headers->set('Permissions-Policy', 'geolocation=(), microphone=(), payment=(), usb=()');
         // Learners' health records are not for search engines, login page
         // included. robots.txt says the same to the crawlers that read it.
         $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
-        // What a script that got in could still do, narrowed: it cannot point
-        // the page's relative links elsewhere with <base>, load a plugin, or
-        // post a form (a typed password, a learner's record) to another site.
-        // Scripts and styles are not restricted, as the pages use inline ones.
-        $response->headers->set(
-            'Content-Security-Policy',
-            "base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'"
-        );
+        // Every page loads only from this site: its fonts and Chart.js are
+        // served from public/, so nothing (a script, a stylesheet, a font, a
+        // fetch, a frame) may come from anywhere else. Images may also be the
+        // page's own data: and blob: URLs (a drawn signature, a photo previewed
+        // before upload). An inline script runs only with this response's
+        // nonce, and no handler attribute (onclick="") runs at all: markup
+        // slipped into a page cannot execute. Even so it cannot point the
+        // page's relative links elsewhere with <base>, load a plugin, or post a
+        // form (a typed password, a learner's record) to another site.
+        // Styles keep 'unsafe-inline': the pages set style="" throughout, and
+        // CSS cannot run code.
+        $response->headers->set('Content-Security-Policy', implode('; ', [
+            "default-src 'self'",
+            "script-src 'self' 'nonce-{$nonce}'",
+            "style-src 'self' 'unsafe-inline'",
+            "img-src 'self' data: blob:",
+            "object-src 'none'",
+            "base-uri 'self'",
+            "frame-ancestors 'self'",
+            "form-action 'self'",
+        ]));
 
         // Only over HTTPS: sent over plain HTTP the header is ignored anyway,
         // and a local http:// server must stay reachable.

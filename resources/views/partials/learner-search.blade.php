@@ -56,7 +56,7 @@
     </div>
 @endif
 
-<script>
+<script @nonce>
 (() => {
     const box = document.getElementById('lsearchBox');
     const input = document.getElementById('lsearchInput');

@@ -60,7 +60,7 @@
 		</footer>
 	</div>
 </div>
-<script>
+<script @nonce>
 (() => {
 	const backdrop = document.getElementById('confirmBackdrop');
 	const form = document.getElementById('recordForm');

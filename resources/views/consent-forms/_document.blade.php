@@ -274,7 +274,7 @@
     </div>
 </div>
 @if ($editServices)
-    <script>
+    <script @nonce>
     (() => {
         // A box the learner is never given warns while it is ticked. It is a
         // warning, not a stop: the letter still sends.

@@ -412,7 +412,7 @@
         <img id="pcPhotoDialogImg" alt="Photo of the signed Sulat-Pahibalo">
     </dialog>
 @endif
-<script>
+<script @nonce>
 (() => {
     const uploadModal = document.getElementById('uploadConsentModal');
     const uploadForm = document.getElementById('uploadConsentForm');

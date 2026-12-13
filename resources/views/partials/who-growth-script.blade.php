@@ -38,7 +38,7 @@
         'maxWeight' => \App\Support\MeasurementPlausibility::MAX_WEIGHT_KG,
     ];
 @endphp
-<script>
+<script @nonce>
 window.WhoGrowth = window.WhoGrowth || (() => {
     const REF = @json(\App\Support\WhoGrowthReference::forClient());
     const MIN = {{ \App\Support\WhoGrowthReference::MIN_MONTHS }};

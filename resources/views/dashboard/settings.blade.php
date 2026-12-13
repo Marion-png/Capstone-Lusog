@@ -6,10 +6,8 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Settings - {{ $profile['role_label'] }} - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <script>document.documentElement.classList.add('js');</script>
+    <link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
+    <script @nonce>document.documentElement.classList.add('js');</script>
     @php
         // One page, six rails. The body is partials/settings-panels either
         // way — this only decides whose menu is beside it, so a nurse's click

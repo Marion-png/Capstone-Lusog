@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Consent Forms - {{ $roleLabel }} - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
     @php $cfCss = resource_path('css/consent-form.css'); @endphp
     @if (file_exists($cfCss)) <style>{!! file_get_contents($cfCss) !!}</style> @endif
     {{-- One shared palette for pages not yet on lusog-theme.css. Loaded
@@ -61,27 +60,27 @@
          the page — a name sent in a URL is written into the audit trail. --}}
     <form method="GET" class="cf-filter" id="nurseConsentFilter">
         <label for="consentYear">School year</label>
-        <select name="school_year" id="consentYear" onchange="this.form.submit()">
+        <select name="school_year" id="consentYear" data-page-autosubmit>
             @foreach ($schoolYears as $year)
                 <option value="{{ $year }}" @selected($schoolYear === $year)>S.Y. {{ $year }}{{ $year === $currentSchoolYear ? ' (current)' : '' }}</option>
             @endforeach
         </select>
         <label for="consentService">Health service</label>
-        <select name="service" id="consentService" onchange="this.form.submit()">
+        <select name="service" id="consentService" data-page-autosubmit>
             <option value="">All services</option>
             @foreach ($services as $key => $label)
                 <option value="{{ $key }}" @selected($service === $key)>{{ $label }}</option>
             @endforeach
         </select>
         <label for="consentGrade">Grade level</label>
-        <select name="grade" id="consentGrade" onchange="this.form.submit()">
+        <select name="grade" id="consentGrade" data-page-autosubmit>
             <option value="">All grade levels</option>
             @foreach ($grades as $number)
                 <option value="{{ $number }}" @selected($grade === $number)>Grade {{ $number }}</option>
             @endforeach
         </select>
         <label for="consentStatus">Consent status</label>
-        <select name="status" id="consentStatus" onchange="this.form.submit()">
+        <select name="status" id="consentStatus" data-page-autosubmit>
             <option value="">All statuses</option>
             @foreach ($statusFilters as $value => $label)
                 <option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>
@@ -224,7 +223,7 @@
     </div>
 </div>
 
-<script>
+<script @nonce>
     // The name search: shown only where it can run, and it narrows the rows
     // already on the page — never the cards, and never sent to the server.
     (function () {
@@ -262,5 +261,6 @@
     })();
 </script>
 @include('partials.workspace-live')
+@include('partials.page-actions')
 </body>
 </html>

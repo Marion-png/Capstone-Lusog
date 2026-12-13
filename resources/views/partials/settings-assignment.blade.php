@@ -103,7 +103,7 @@
         </form>
 
         @if ($assignmentCatalog !== [])
-            <script>
+            <script @nonce>
             (() => {
                 const catalog = @json($assignmentCatalog);
                 const grade = document.getElementById('assignmentGrade');

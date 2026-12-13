@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>MLHAT - {{ $record?->student_name }} - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
     @php $cfCss = resource_path('css/consent-form.css'); $haCss = resource_path('css/mlhat.css'); @endphp
     @if (file_exists($cfCss)) <style>{!! file_get_contents($cfCss) !!}</style> @endif
     @if (file_exists($haCss)) <style>{!! file_get_contents($haCss) !!}</style> @endif
@@ -50,7 +49,7 @@
                 <dt>Submitted by</dt><dd>{{ $a->submitted_by_name }} &middot; {{ \App\Support\SchoolClock::local($a->created_at)?->format('M j, Y g:i A') }}</dd>
             </dl>
             <div class="cf-actions no-print" style="margin-top:12px;">
-                <button type="button" class="cf-btn cf-btn-ghost" onclick="window.print()">Print / Export PDF</button>
+                <button type="button" class="cf-btn cf-btn-ghost" data-page-print>Print / Export PDF</button>
                 @if ($isAdviser && $record)
                     <a href="{{ route('health-assessments.form', $record->student_id) }}" class="cf-btn cf-btn-outline">Edit / Resubmit</a>
                 @endif
@@ -165,5 +164,6 @@
         </div>
     </div>
 </div>
+@include('partials.page-actions')
 </body>
 </html>

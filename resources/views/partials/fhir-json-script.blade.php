@@ -9,7 +9,7 @@
     A [data-pane] tab shows the [data-pane-id] pane it names and hides its
     siblings; without the script every pane stays visible.
 --}}
-<script>
+<script @nonce>
 (() => {
     const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const token = /("(?:\\u[a-fA-F0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(?:true|false|null)\b|-?\d+(?:\.\d+)?(?:[eE][+\-]?\d+)?)/g;

@@ -11,9 +11,7 @@
     {{-- The product's two faces: DM Serif Display for the title, Inter for
          everything else. This page used Nunito, so the first screen a user
          met spoke in a voice no other screen in the system uses. --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
     <style>
         *, *::before, *::after {
             box-sizing: border-box;
@@ -605,7 +603,7 @@
                 src="{{ asset('images/sigla-logo.png') }}"
                 alt="SIGLA Logo"
                 class="brand-logo"
-                onerror="this.style.display='none';document.getElementById('logoFallback').style.display='block';"
+                id="brandLogo"
             >
             {{-- The lockup spells out what the acronym stands for itself, so
                  the panel carries no second copy of the tagline. --}}
@@ -622,7 +620,7 @@
 
         @if (!empty($demoAccounts))
         <div class="demo-panel">
-            <button type="button" class="demo-toggle" id="demoToggle" onclick="toggleDemo()">
+            <button type="button" class="demo-toggle" id="demoToggle">
                 <span>&#128274; Demo Accounts (for testing)</span>
                 <span class="demo-toggle-icon" id="demoIcon">&#9660;</span>
             </button>
@@ -644,7 +642,7 @@
                             <td><code>{{ $demo['password'] }}</code></td>
                             <td>
                                 <button type="button" class="demo-copy-btn"
-                                    onclick="fillLogin('{{ $demo['username'] }}', '{{ $demo['password'] }}')">
+                                    data-username="{{ $demo['username'] }}" data-password="{{ $demo['password'] }}">
                                     Use
                                 </button>
                             </td>
@@ -706,7 +704,7 @@
                         required
                         class="control"
                     >
-                    <button type="button" class="toggle-pw" onclick="togglePassword()" id="togglePw" aria-label="Show or hide password">SHOW</button>
+                    <button type="button" class="toggle-pw" id="togglePw" aria-label="Show or hide password">SHOW</button>
                 </div>
             </div>
 
@@ -746,7 +744,7 @@
     </section>
 </main>
 
-<script>
+<script @nonce>
     function togglePassword() {
         const input = document.getElementById('password');
         const btn = document.getElementById('togglePw');
@@ -777,6 +775,29 @@
     document.getElementById('loginForm').addEventListener('submit', function () {
         document.getElementById('submitBtn').classList.add('loading');
     });
+
+    document.getElementById('togglePw').addEventListener('click', togglePassword);
+    document.getElementById('demoToggle')?.addEventListener('click', toggleDemo);
+    document.querySelectorAll('.demo-copy-btn[data-username]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            fillLogin(button.dataset.username, button.dataset.password);
+        });
+    });
+
+    // The wordmark stands in for the logo if the image cannot load. It may
+    // have failed before this script ran, so check as well as listen.
+    (function () {
+        const logo = document.getElementById('brandLogo');
+        const showFallback = function () {
+            logo.style.display = 'none';
+            document.getElementById('logoFallback').style.display = 'block';
+        };
+        if (logo.complete && logo.naturalWidth === 0) {
+            showFallback();
+        } else {
+            logo.addEventListener('error', showFallback);
+        }
+    })();
 </script>
 </body>
 </html>

@@ -382,8 +382,9 @@ class AdviserMyStudentsTest extends TestCase
         // Isolate the profile card and assert it carries no way to edit the
         // learner's record — changes go through Edit Profile, not this page.
         $start = strpos($html, 'class="card student-profile-page"');
-        $end = strpos($html, '<script>', $start);
+        $end = strpos($html, '<script nonce=', $start);
         $this->assertNotFalse($start);
+        $this->assertNotFalse($end);
         $card = substr($html, $start, $end - $start);
 
         // The Incident Report tab is the one panel that writes, and what it

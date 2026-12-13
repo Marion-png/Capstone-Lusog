@@ -94,7 +94,7 @@
 		</div>
 	</div>
 </div>
-<script>
+<script @nonce>
 // Enrolment modal. Qualifying is the adviser's measurement; enrolling is the
 // coordinator's decision, and this is where it is made.
 (() => {

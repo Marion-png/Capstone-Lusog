@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Session\RosterSessionManager;
 use App\Support\RequestMemo;
 use App\Support\SchemaCache;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -30,6 +31,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // <script @nonce>: the response's Content-Security-Policy nonce
+        // (App\Http\Middleware\SecurityHeaders). The policy runs only inline
+        // scripts that carry it, so one injected into a page does not run.
+        Blade::directive('nonce', fn () => '<?php echo \'nonce="\'.e(\Illuminate\Support\Facades\Vite::cspNonce()).\'"\'; ?>');
     }
 }

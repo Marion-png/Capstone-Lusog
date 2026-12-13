@@ -7,9 +7,8 @@
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <link rel="shortcut icon" href="{{ asset('images/sigla-mark.png') }}">
     <title>Class Adviser Dashboard - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
+    <script src="{{ asset('js/chart-4.4.0.umd.js') }}"></script>
     @php $classAdviserCssPath = resource_path('css/class-adviser.css'); @endphp
     @if (file_exists($classAdviserCssPath))
         <style>{!! file_get_contents($classAdviserCssPath) !!}</style>
@@ -1169,7 +1168,7 @@
                         <button type="submit" class="btn btn-secondary yt-btn-sm">Mark as Left School</button>
                     </form>
                 </section>
-                <script>
+                <script @nonce>
                 (() => {
                     const form = document.getElementById('leftSchoolForm');
                     form?.addEventListener('submit', (event) => {
@@ -1200,7 +1199,7 @@
 </div>
 
 @include('partials.who-growth-script')
-<script>
+<script @nonce>
 const dashboardNutritionLabels = @json($chartNutritionLabels);
 const dashboardNutritionValues = @json($chartNutritionValues);
 const dashboardParticipationLabels = @json($chartParticipationLabels);
@@ -2359,7 +2358,7 @@ window.showAdviserSheet = (panelId) => {
 })();
 </script>
 
-<script>
+<script @nonce>
 // Recent Activity, live: relative timestamps tick locally every 30s, and a
 // no-PII pulse endpoint is polled so the list is only re-fetched when
 // something in the class actually changed.

@@ -232,7 +232,7 @@
     }
 </style>
 
-<script>
+<script @nonce>
 // One controller for every dashboard dialog. A dialog is any .bmodal with
 // an id; anything with data-bmodal-open="<id>" opens it, anything with
 // data-bmodal-close inside it closes it.

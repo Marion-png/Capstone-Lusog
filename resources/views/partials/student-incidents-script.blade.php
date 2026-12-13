@@ -19,7 +19,7 @@
     is built from DOM nodes and never innerHTML — a template string would run
     any markup inside a description.
 --}}
-<script>
+<script @nonce>
 window.StudentIncidents = (() => {
     const list = document.getElementById('vpIncidentsList');
     if (!list) return { load: () => {} };

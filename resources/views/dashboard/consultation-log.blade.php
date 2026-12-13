@@ -6,11 +6,9 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Consultation Log - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <script>document.documentElement.classList.add('js');</script>
+    <link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
+    <script src="{{ asset('js/chart-4.4.0.umd.js') }}"></script>
+    <script @nonce>document.documentElement.classList.add('js');</script>
     {{-- LUSOG order: theme, then this page's sheet, then the nurse rail. --}}
     <style>{!! file_get_contents(resource_path('css/lusog-theme.css')) !!}</style>
     @php $pageCssPath = resource_path('css/school-nurse-consultation-log.css'); @endphp
@@ -176,7 +174,7 @@
             {{-- Opens that year's log: a page of its own, so it navigates. --}}
             <form method="GET" action="{{ route('dashboard.consultation-log') }}" id="clogYearForm">
                 <label class="field-label" for="clogYearFilter">School Year</label>
-                <select class="select" id="clogYearFilter" name="school_year" onchange="this.form.submit()">
+                <select class="select" id="clogYearFilter" name="school_year" data-page-autosubmit>
                     @foreach ($schoolYears as $yearOption)
                         <option value="{{ $yearOption }}" @selected($yearOption === $selectedYear)>SY {{ $yearOption }}{{ $yearOption === \App\Support\SchoolYear::current() ? ' (current)' : '' }}</option>
                     @endforeach
@@ -298,7 +296,7 @@
 @include('partials.consultation-photos-script')
 @include('partials.nurse-page-transition')
 
-<script>
+<script @nonce>
 // Search across the rendered page of records. Server-side paging still
 // applies, so this narrows the current page rather than the whole log.
 (() => {
@@ -409,5 +407,6 @@
 })();
 </script>
 @include('partials.workspace-live')
+@include('partials.page-actions')
 </body>
 </html>

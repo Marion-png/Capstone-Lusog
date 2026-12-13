@@ -7,10 +7,8 @@
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     @php $arRoleLabel = \App\Support\AccountSettings::roleLabel((string) session('active_role', '')); @endphp
     <title>Archived Students - {{ $arRoleLabel }} - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <script>document.documentElement.classList.add('js');</script>
+    <link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
+    <script @nonce>document.documentElement.classList.add('js');</script>
     {{-- LUSOG order: theme, then the nurse rail. --}}
     <style>{!! file_get_contents(resource_path('css/lusog-theme.css')) !!}</style>
     <style>{!! file_get_contents(resource_path('css/nurse-sidebar.css')) !!}</style>

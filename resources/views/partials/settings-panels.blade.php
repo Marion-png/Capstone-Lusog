@@ -176,7 +176,7 @@
     </div>
 </div>
 
-<script>
+<script @nonce>
 (() => {
     // Show or hide a password while it is typed. Every field goes back to
     // masked before the form is sent, so a browser never saves it as text.

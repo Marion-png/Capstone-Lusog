@@ -26,7 +26,7 @@
     <span class="live-clock-sep">&middot;</span>
     <span id="liveClockTime"></span>
 </div>
-<script>
+<script @nonce>
 (function () {
     var dateEl = document.getElementById('liveClockDate');
     var timeEl = document.getElementById('liveClockTime');

@@ -17,14 +17,16 @@
          last so it overrides this page's own :root colours. --}}
     <style>{!! file_get_contents(resource_path('css/lusog-palette.css')) !!}</style>
 </head>
-<body onload="window.print()">
+<body>
 <div class="print-bar no-print">
     Use your browser's print dialog to print or save as PDF.
-    <button type="button" class="cf-btn cf-btn-outline" onclick="window.print()">Print Again</button>
-    <button type="button" class="cf-btn cf-btn-ghost" onclick="window.close()">Close</button>
+    <button type="button" class="cf-btn cf-btn-outline" data-page-print>Print Again</button>
+    <button type="button" class="cf-btn cf-btn-ghost" data-page-close>Close</button>
 </div>
 <div class="cf-wrap">
     @include('consent-forms._document', ['form' => $form, 'mode' => 'locked'])
 </div>
+@include('partials.page-actions')
+<script @nonce>window.addEventListener('load', () => window.print());</script>
 </body>
 </html>

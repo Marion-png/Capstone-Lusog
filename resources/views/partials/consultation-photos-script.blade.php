@@ -4,7 +4,7 @@
     Captions are typed by staff about a child, so the list is built from DOM
     nodes and never innerHTML.
 --}}
-<script>
+<script @nonce>
 (() => {
     const backdrop = document.getElementById('cphotoBackdrop');
     if (!backdrop) return;

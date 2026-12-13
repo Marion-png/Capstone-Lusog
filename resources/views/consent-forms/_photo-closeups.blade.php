@@ -33,7 +33,7 @@
     `lighting=even` only when the close-ups were evened out, and the reader is
     told so only then.
 --}}
-<script>
+<script @nonce>
 window.consentPhotoCloseups = window.consentPhotoCloseups || (async (file, body, turn = 0) => {
     const bands = [[0, 0.34], [0.22, 0.56], [0.44, 0.78], [0.66, 1]];
     const leftOfSheet = 0.72;

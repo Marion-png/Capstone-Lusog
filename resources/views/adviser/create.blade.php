@@ -7,8 +7,7 @@
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <link rel="shortcut icon" href="{{ asset('images/sigla-mark.png') }}">
     <title>Class Adviser Form - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
     @php $classAdviserCssPath = resource_path('css/class-adviser.css'); @endphp
     @if (file_exists($classAdviserCssPath))
         <style>{!! file_get_contents($classAdviserCssPath) !!}</style>
@@ -156,7 +155,7 @@
 </div>
 
 @include('partials.who-growth-script')
-<script>
+<script @nonce>
 (() => {
     const heightInput = document.querySelector('input[name="height_cm"]');
     const weightInput = document.getElementById('proto_weight_kg');

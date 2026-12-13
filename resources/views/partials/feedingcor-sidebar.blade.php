@@ -78,7 +78,7 @@
         </form>
     </div>
 </aside>
-<script>
+<script @nonce>
 (() => {
     const sidebar = document.querySelector('.asb-sidebar');
     if (!sidebar) return;

@@ -56,7 +56,7 @@
         .allergy-check-error { font-size: .76rem; color: var(--lg-danger-ink, #9B2C2C); }
     </style>
 
-    <script>
+    <script @nonce>
     (() => {
         const box = document.getElementById(@json($prefix.'_allergy_check'));
         if (!box) return;

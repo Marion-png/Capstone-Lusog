@@ -92,7 +92,7 @@
     <button type="button" class="wl-notice-dismiss" id="wlNoticeDismiss" aria-label="Dismiss">&times;</button>
 </div>
 
-<script>
+<script @nonce>
 (() => {
     const PULSE_MS = 20000;
     const pulseUrl = @json(route('workspace.pulse'));

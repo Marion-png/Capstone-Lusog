@@ -6,8 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Consent Form - {{ $form->student_name }} - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
     @php $cfCss = resource_path('css/consent-form.css'); @endphp
     @if (file_exists($cfCss)) <style>{!! file_get_contents($cfCss) !!}</style> @endif
     {{-- One shared palette for pages not yet on lusog-theme.css. Loaded
@@ -44,7 +43,7 @@
                 @if ($isDraft)
                     <button type="submit" form="adviserForm" formaction="{{ route('consent-forms.draft', $form) }}" class="cf-btn cf-btn-outline">Save as Draft</button>
                     <button type="submit" form="adviserForm" formaction="{{ route('consent-forms.send', $form) }}" class="cf-btn cf-btn-primary"
-                            onclick="return confirm('Send this form to the parent/guardian? You will no longer be able to edit the selected services.');">
+                            data-page-confirm="Send this form to the parent/guardian? You will no longer be able to edit the selected services.">
                         Send to Parent
                     </button>
                 @elseif ($form->status === HealthConsentForm::STATUS_SIGNED)
@@ -69,7 +68,7 @@
                 <div class="cf-share">
                     <b style="font-size:.76rem; color:var(--g900);">Parent link:</b>
                     <input type="text" id="parentLink" readonly value="{{ route('consent-forms.parent', $form->token) }}">
-                    <button type="button" class="cf-btn cf-btn-outline" onclick="navigator.clipboard.writeText(document.getElementById('parentLink').value); this.textContent='Copied!';">Copy</button>
+                    <button type="button" class="cf-btn cf-btn-outline" data-page-copy="parentLink">Copy</button>
                 </div>
                 <p style="font-size:.74rem; color:var(--muted); margin-top:6px;">
                     Share this link with the parent/guardian (e.g. via SMS or messenger). It opens the consent section for them to sign — no account needed.
@@ -104,5 +103,6 @@
         </div>
     </div>
 </div>
+@include('partials.page-actions')
 </body>
 </html>

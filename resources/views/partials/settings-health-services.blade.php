@@ -29,7 +29,7 @@
         {{-- Choosing a year reloads the page on that year's switches. --}}
         <form method="GET" action="{{ route('settings') }}#health-services" class="set-services-year">
             <label class="field-label" for="servicesYear">School year</label>
-            <select class="input" id="servicesYear" name="services_year" onchange="this.form.submit()">
+            <select class="input" id="servicesYear" name="services_year" data-page-autosubmit>
                 @foreach ($hs['years'] as $year)
                     <option value="{{ $year }}" @selected($year === $hs['school_year'])>{{ $year }}{{ $year === $hs['current_year'] ? ' (current)' : '' }}</option>
                 @endforeach
@@ -78,3 +78,5 @@
         </form>
     @endif
 </section>
+
+@include('partials.page-actions')

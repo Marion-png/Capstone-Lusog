@@ -11,7 +11,7 @@
     staff, so both profiles behave identically and each sees what the other
     filed. Role and own-school checks live in StudentMedicalDocumentController.
 --}}
-<script>
+<script @nonce>
 window.StudentDocuments = (() => {
     // {lrn} is filled in per learner: the nurse's profile is a modal that
     // switches learners without reloading the page.

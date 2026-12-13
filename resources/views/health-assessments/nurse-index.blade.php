@@ -5,8 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Health Assessments - School Nurse - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
     @php $cfCss = resource_path('css/consent-form.css'); $haCss = resource_path('css/mlhat.css'); @endphp
     @if (file_exists($cfCss)) <style>{!! file_get_contents($cfCss) !!}</style> @endif
     @if (file_exists($haCss)) <style>{!! file_get_contents($haCss) !!}</style> @endif
@@ -40,7 +39,7 @@
          record, read only: Fill Health Record writes the current year. --}}
     <form method="GET" class="cf-filter" action="{{ route('health-assessments.nurse-index') }}">
         <label for="assessmentYear">School year</label>
-        <select name="school_year" id="assessmentYear" onchange="this.form.submit()">
+        <select name="school_year" id="assessmentYear" data-page-autosubmit>
             @foreach ($schoolYears as $yearOption)
                 <option value="{{ $yearOption }}" @selected($yearOption === $selectedYear)>S.Y. {{ $yearOption }}{{ $yearOption === \App\Support\SchoolYear::current() ? ' (current)' : '' }}</option>
             @endforeach
@@ -117,5 +116,6 @@
     </div>
 </div>
 @include('partials.workspace-live')
+@include('partials.page-actions')
 </body>
 </html>

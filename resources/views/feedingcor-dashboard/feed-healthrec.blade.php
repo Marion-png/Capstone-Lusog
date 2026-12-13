@@ -5,11 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>Beneficiaries - Feeding Coordinator - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-    <script>document.documentElement.classList.add('js');</script>
+    <link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
+    <script @nonce>document.documentElement.classList.add('js');</script>
     <style>{!! file_get_contents(resource_path('css/lusog-theme.css')) !!}</style>
     @php $pageCssPath = resource_path('css/feeding-healthrec.css'); @endphp
     @if (file_exists($pageCssPath))
@@ -440,7 +438,7 @@
 
     </div>
 </div>
-<script>
+<script @nonce>
 // Pending Enrollment: the waiting list with the decision on it.
 //
 // One learner or many, it posts the same record_ids to the same endpoint the
@@ -571,7 +569,7 @@
 </script>
 @include('partials.feeding-enroll-modal')
 @include('partials.role-page-transition')
-<script>
+<script @nonce>
 // Live cards. The page asks the coordinator's cheap pulse (a stamp, no data)
 // on a timer and pays for the re-render only when the stamp moves — so a mark
 // recorded at the feeding line, or a learner enrolled from the dashboard,

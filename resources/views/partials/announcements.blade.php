@@ -196,7 +196,7 @@
                                         <button type="submit" class="ann-item-archive-btn">Archive</button>
                                     </form>
                                 @endif
-                                <form method="POST" action="{{ route('announcements.destroy', $item) }}" class="ann-item-delete-form" onsubmit="return confirm('Remove this announcement permanently? Archive it instead to keep it on record.');">
+                                <form method="POST" action="{{ route('announcements.destroy', $item) }}" class="ann-item-delete-form" data-page-confirm="Remove this announcement permanently? Archive it instead to keep it on record.">
                                     @csrf
                                     <button type="submit" class="ann-item-delete-btn">Remove</button>
                                 </form>
@@ -267,7 +267,7 @@
                                         @csrf
                                         <button type="submit" class="ann-arch-restore-btn">Restore</button>
                                     </form>
-                                    <form method="POST" action="{{ route('announcements.destroy', $archived) }}" class="ann-item-delete-form" onsubmit="return confirm('Delete this announcement permanently? This cannot be undone.');">
+                                    <form method="POST" action="{{ route('announcements.destroy', $archived) }}" class="ann-item-delete-form" data-page-confirm="Delete this announcement permanently? This cannot be undone.">
                                         @csrf
                                         <button type="submit" class="ann-item-delete-btn">Delete</button>
                                     </form>
@@ -366,3 +366,5 @@
         </div>
     </div>
 @endif
+
+@include('partials.page-actions')

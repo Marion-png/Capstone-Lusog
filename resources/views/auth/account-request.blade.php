@@ -10,9 +10,7 @@
     {{-- The same two faces the sign-in page and every dashboard use: DM Serif
          Display for the title, Inter for everything else. This page was on
          DM Sans, which is a third voice for the same product. --}}
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
     <style>
         *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -515,7 +513,7 @@
         </div>
     </section>
 
-    <script>
+    <script @nonce>
         const SCOPED_ROLES = @json(\App\Support\AccountSettings::SCHOOL_ROLES);
 
         const requestForm     = document.getElementById('accountRequestForm');

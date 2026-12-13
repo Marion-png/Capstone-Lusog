@@ -6,8 +6,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
     <title>Parent's Consent - SIGLA</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="{{ asset('fonts/serif-dmsans.css') }}" rel="stylesheet">
     @php $classAdviserCssPath = resource_path('css/class-adviser.css'); @endphp
     @if (file_exists($classAdviserCssPath))
         <style>{!! file_get_contents($classAdviserCssPath) !!}</style>
@@ -46,7 +45,7 @@
                  from the page on the first of June. --}}
             <form method="GET" class="pc-year" id="consentYearForm">
                 <label for="consentYear">School year</label>
-                <select name="school_year" id="consentYear" class="ms-filter-select" onchange="this.form.submit()">
+                <select name="school_year" id="consentYear" class="ms-filter-select" data-page-autosubmit>
                     @foreach ($schoolYears as $year)
                         <option value="{{ $year }}" @selected($schoolYear === $year)>S.Y. {{ $year }}{{ $year === $currentSchoolYear ? ' (current)' : '' }}</option>
                     @endforeach
@@ -373,7 +372,7 @@
     </template>
 @endforeach
 
-<script>
+<script @nonce>
 // Table: search + status filter + pagination, mirroring My Students.
 (() => {
     const searchInput = document.getElementById('consentSearch');
@@ -548,5 +547,6 @@
 })();
 </script>
 @include('partials.workspace-live')
+@include('partials.page-actions')
 </body>
 </html>

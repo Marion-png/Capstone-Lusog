@@ -5,11 +5,9 @@
 	<meta name="viewport" content="width=device-width, initial-scale=1.0">
 	<meta name="csrf-token" content="{{ csrf_token() }}">
 	<title>Beneficiary Record - Feeding Coordinator - SIGLA</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link rel="icon" type="image/png" href="{{ asset('images/sigla-mark.png') }}">
-	<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&display=swap" rel="stylesheet">
-	<script>document.documentElement.classList.add('js');</script>
+	<link href="{{ asset('fonts/serif-inter.css') }}" rel="stylesheet">
+	<script @nonce>document.documentElement.classList.add('js');</script>
 	<style>{!! file_get_contents(resource_path('css/lusog-theme.css')) !!}</style>
 	<style>{!! file_get_contents(resource_path('css/feeding-beneficiary.css')) !!}</style>
 	<style>{!! file_get_contents(resource_path('css/role-sidebar.css')) !!}</style>
@@ -681,7 +679,7 @@
 @endif
 
 @include('partials.who-growth-script')
-<script>
+<script @nonce>
 // The rail chooses which reading of the record is on screen; print puts the
 // whole record on paper through the sheet's @media print block; and enrolling
 // posts to the same endpoint the dialog and the waiting list use — one
@@ -875,7 +873,7 @@
      from disk, the session lapses. A broken-image glyph on a child's record
      is the worst of the available answers, so the plate falls back to the
      initials that are already underneath it. --}}
-<script>
+<script @nonce>
 (() => {
 	const img = document.querySelector('.bd-portrait-img');
 	if (!img) return;
